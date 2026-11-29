@@ -129,8 +129,12 @@
 ### Игровой клиент Radmir
 
 - Клиент: `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP` (рядом с
-  `gta_sa.exe`). Загрузчик CEF-худа — `hud_image_0000.asi`, его полезная
-  нагрузка — `ScriptLoader.data` в корне клиента.
+  `gta_sa.exe`). Загрузчик CEF-худа — `hud_image_0000.asi`; он читает
+  **обычный JS** `hud_image_0000.js` в корне клиента. `ScriptLoader.data`
+  относится к другому загрузчику (ScriptLoader) и этим ASI не используется.
+- Рабочий пример пары ASI + JS: `Рабочий стол\сборк\осс спиринг`
+  (`hud_image_0000.asi` и `hud_image_0000.js`; ASI побайтово равен файлу в
+  клиенте).
 - Сборщик HUD: `C:\Users\rodio\OneDrive\Рабочий стол\source`
   (`builder.exe` → `jspath\*.js` → `ScriptLoaderData1.exe` → `.slpkg` →
   `ScriptLoaderData2.exe` → `ScriptLoader.data`). Полная рабочая копия с
