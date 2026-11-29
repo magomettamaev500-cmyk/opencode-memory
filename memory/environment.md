@@ -135,6 +135,10 @@
 - Рабочий пример пары ASI + JS: `Рабочий стол\сборк\осс спиринг`
   (`hud_image_0000.asi` и `hud_image_0000.js`; ASI побайтово равен файлу в
   клиенте).
+- Лаунчер RADMIR при старте удаляет неизвестные `.asi` из корня клиента
+  (проверено 2026-11-29: `hud_image_0000.asi` исчез после рестарта, остальные
+  не-ASI файлы остались). Рабочий обход — класть ASI в
+  `modloader\<папка>\`, JS — в корень; загрузку делает `std-asi` из modloader.
 - Сборщик HUD: `C:\Users\rodio\OneDrive\Рабочий стол\source`
   (`builder.exe` → `jspath\*.js` → `ScriptLoaderData1.exe` → `.slpkg` →
   `ScriptLoaderData2.exe` → `ScriptLoader.data`). Полная рабочая копия с
