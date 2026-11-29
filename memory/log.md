@@ -122,3 +122,11 @@
 - Конфиг `moonloader\config\radar_hud.ini` с автосохранением; команды
   `sampRegisterChatCommand`, уведомления `sampAddChatMessage`.
 - Детали — `memory/projects/radmir-radar-hud.md`.
+
+## 2026-11-29 — ASI-плагин RadarHUD для Radmir RP
+
+- Готовый проект: `Рабочий стол\мой подгруз` — `RadarHUD.asi`, `src\`, INI, README, SOURCE.md, build.bat, test.bat.
+- Референсный ASI — загрузчик CEF-пакета, без хуков `CHud::Draw`; оверлей рисуется через vtable D3D9 `Present`.
+- Команды через `CInput::AddCommand`, чат через `CChat::AddMessage` напрямую (без SAMPFUNCS).
+- Сборка i686 MinGW; проверены PE32-i386, загрузка DLL 32-битным процессом и smoke-тест логики.
+- Детали: `memory/projects/radmir-radar-hud.md`.
