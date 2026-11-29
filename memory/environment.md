@@ -126,6 +126,16 @@
   `C:\Users\rodio\OneDrive\Документы\Проект по умолчанию` — статичный сайт
   (`index.html`, `css/`, `js/`, `tools/`, `dev-server.js`).
 
+### Игровой клиент Radmir
+
+- Клиент: `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP` (рядом с
+  `gta_sa.exe`). Загрузчик CEF-худа — `hud_image_0000.asi`, его полезная
+  нагрузка — `ScriptLoader.data` в корне клиента.
+- Сборщик HUD: `C:\Users\rodio\OneDrive\Рабочий стол\source`
+  (`builder.exe` → `jspath\*.js` → `ScriptLoaderData1.exe` → `.slpkg` →
+  `ScriptLoaderData2.exe` → `ScriptLoader.data`). Полная рабочая копия с
+  картинками — `Рабочий стол\эпелепсия сурс`.
+
 ### Известные директории в профиле
 
 | Директория               | Назначение (предположительное) |

@@ -130,3 +130,13 @@
 - Команды через `CInput::AddCommand`, чат через `CChat::AddMessage` напрямую (без SAMPFUNCS).
 - Сборка i686 MinGW; проверены PE32-i386, загрузка DLL 32-битным процессом и smoke-тест логики.
 - Детали: `memory/projects/radmir-radar-hud.md`.
+
+## 2026-11-29 — ScriptLoader HUD: цепочка сборки
+
+- Разобрал `Рабочий стол\source`: `builder.exe` → `jspath\*.js` →
+  `ScriptLoaderData1.exe` (Author) → `.slpkg` → `ScriptLoaderData2.exe` (Pack)
+  → `ScriptLoader.data`.
+- Исходные картинки — в `icons\`, `logo\`, `weapon\`, `auth\` рядом с
+  сборщиком; шаблоны JS/CSS — в `bundle\`. В `source` этих папок нет, готовая
+  копия с ресурсами — `Рабочий стол\эпелепсия сурс`.
+- Готовый `.data` кладётся в корень клиента Radmir рядом с `gta_sa.exe`.
