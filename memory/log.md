@@ -154,3 +154,10 @@
 - После рестарта выяснилось: лаунчер удалил `hud_image_0000.asi` из корня.
   ASI скопирован в `modloader\hud_loader\` (хеш 16699BFB26F17A67…); JS
   остался в корне. Ожидается проверка после следующего рестарта.
+
+## 2026-12-02 — RADMIR HUD BUILDER: самодостаточный .asi
+
+- Папка результата: C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии; референса в ней не было, использованы мой подгруз, source, сборки\подгроуз\Создание.
+- Сделано: RADMIR_HUD_BUILDER.exe (tkinter/PyInstaller) + C++ ASI-движок (MinGW i686, D3D9 Present-хук, /logo и /radar) + демо-проект + README + smoke-тесты.
+- Ключевое решение: Builder не компилирует C++ — дописывает payload/фикер к готовому engine/hud_template.asi; .asi читает сам себя и содержит все PNG+JSON.
+- Адреса GTA SA 1.0 US сверены по plugin-sdk; SA-MP RVA — из прежнего ASI. Проверено без игры; в игре не тестировалось.
