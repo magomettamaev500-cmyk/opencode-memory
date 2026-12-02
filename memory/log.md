@@ -161,3 +161,7 @@
 - Сделано: RADMIR_HUD_BUILDER.exe (tkinter/PyInstaller) + C++ ASI-движок (MinGW i686, D3D9 Present-хук, /logo и /radar) + демо-проект + README + smoke-тесты.
 - Ключевое решение: Builder не компилирует C++ — дописывает payload/фикер к готовому engine/hud_template.asi; .asi читает сам себя и содержит все PNG+JSON.
 - Адреса GTA SA 1.0 US сверены по plugin-sdk; SA-MP RVA — из прежнего ASI. Проверено без игры; в игре не тестировалось.
+
+## 2026-12-02 — Очистка папки подгруза
+
+- В C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии удалены build/, dist/, *.spec, __pycache__, дубли .asi, временные test outputs. Оставлены RADMIR_HUD_BUILDER.exe, MyHUD.asi, README.md, engine/, builder/, examples/, tests/.
