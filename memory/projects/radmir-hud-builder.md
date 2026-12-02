@@ -2,6 +2,8 @@
 
 - Путь: `C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии` (папка «подгруз ии» — Output, референса там не было).
 - Референсы: `мой подгруз\src\rh_*.cpp` (D3D9 vtable-хук, SA-MP AddCommand, лог), `source` (CEF/JS-сборщик), `сборки\подгроуз\Создание` (HUD BUILDER, ассеты).
+- Доп. референсы от пользователя (2026-12-02): `C:\Users\rodio\OneDrive\Рабочий стол\эпелепсия сурс` (CEF/JS builder, PNG→base64 `window.konfigHud`, `window.podklyuchitKomanduChata`); `C:\Users\rodio\OneDrive\Рабочий стол\подгруз аси` (лучший подгруз; `ASI BUILDER\ASICPP.exe` Nuitka→.asi с вшитым JS + `HUDBUILDER\HUD BUILDER.exe`); `C:\Users\rodio\OneDrive\Рабочий стол\ScriptLoader` (`asi\ScriptLoader.asi` + `ScriptLoaderData1/2.exe`, `.slpkg`, `ScriptLoader.data`; hud_image_0000.js + hud_image_0000.asi).
+- ВАЖНО (архитектурный вывод): RADMIR HUD = CEF-оверлей + JS-загрузчик, не чистый D3D9-оверлей. Наша текущая реализация = самодостаточный D3D9-overlay ASI с вшитыми PNG; она НЕ протестирована в игре. Настоящий рабочий путь для Radmir — loader-compatible ASI/JS (`window.podklyuchitKomanduChata`, `__configfunCommands`, `window.konfigHud`) или ASICPP-пакованный ASI. Требует решения пользователя/проверки в игре.
 - Стек: Python 3.13 + tkinter + PyInstaller → `RADMIR_HUD_BUILDER.exe`; движок — C++ i686 MinGW (`C:\Users\rodio\SendyTools\vendor\mingw32\bin`).
 
 ## Решение по архитектуре (важно)
