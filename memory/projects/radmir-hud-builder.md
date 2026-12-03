@@ -32,7 +32,7 @@
 - Команды в JS: `/logo`, `/radar`, `/lastdance`, `/dialog`, `/interface`, `/speedometr`; регистрация через `window.podklyuchitKomanduChata`.
 - Защита: ASICPP-шаблон (VM/anti-debug) + JS-guard Lastdance (F12, Ctrl+Shift+I/J/C, Ctrl+U, контекстное меню на изображениях, маркер `__LASTDANCE_BUILD__`).
 - Брендинг: все `Epilepsia`/`epilepsia` заменяются на `Lastdance`/`lastdance` на этапе сборки; help-команда по умолчанию `/lastdance`.
-- Старый D3D9-вариант (`RADMIR_HUD_BUILDER.exe`, `engine/`, `builder/`, `examples/`, `projects/`, `tests/`) перемещён в `legacy_d3d9\` и не является основным.
+- Старый D3D9-вариант (`RADMIR_HUD_BUILDER.exe`, `engine/`, `builder/`, `examples/`, `projects/`, `tests/`) удалён вместе с `legacy_d3d9\` при финальной очистке; в корне остались только Lastdance-файлы.
 - Итоговый `.asi` самодостаточен: в игру копируется только он; `hud.json`, `textures/`, `logo.png`, `hud_image_0000.js`, `ScriptLoader.data` не нужны.
 
 ## Историческое: D3D9-вариант (2026-12-02)
