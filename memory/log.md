@@ -176,3 +176,12 @@
 - Брендинг Epilepsia → Lastdance выполняется на этапе генерации JS; help-команда по умолчанию `/lastdance`.
 - Старый D3D9-вариант перемещён в `legacy_d3d9\`; в корне остались `Lastdance.asi`, `LastdanceBuilder.exe`, `assets\`, `output\`, `README.md`, `lastdance_builder\`.
 - Проверено: `LastdanceBuilder.exe --selftest` (exit 0), PE/RCDATA, наличие команд в JS, отсутствие внешних ссылок на `hud.json`/`textures/`/`logo.png`. В игре не проверялось.
+
+## 2026-12-03 — Lastdance: почему HUD не грузился
+
+- Симптом: ASI установлен, но в игре ничего не появляется и нет уведомления.
+- Причина №1: при `use_custom_dialogs=False` в `bundle\original.js` оставались JS-плейсхолдеры `DIALOG_MAINCSS_NEW`, `DIALOG_MAINCSS_OLD`, `DIALOG_DEFAULT`. Они стоят внутри object literal, поэтому JS падал с `SyntaxError: Unexpected token ','` ещё до запуска HUD.
+- Исправление: `core.py` теперь **всегда** вызывает `inject_dialog_module`, даже при выключенных кастомных диалогах, и заменяет плейсхолдеры пустыми строками/дефолтным стилем. Добавлена проверка, что обязательные плейсхолдеры не остались.
+- Добавлена опциональная проверка `node --check` перед ASICPP; если Node есть — битый JS не упакуется.
+- Причина №2: ASI не лежал в клиенте. В `RADMIR CRMP\modloader\hud_loader` было пусто; лаунчер удаляет `.asi` из корня. Рабочая установка — `modloader\hud_loader\Lastdance.asi`.
+- Проверено: `node --check` для дефолтной и кастомной сборки = 0; `LastdanceBuilder.exe --selftest` = 0; новый SHA256 `Lastdance.asi` = `69B80C0E1DBEF9A9E85D27BFDA97C9FE0F40C44B1FDD46E2977FE877337B0C61`.

@@ -23,7 +23,9 @@
 ## Состояние на 2026-12-03: переход на Lastdance / ASICPP
 
 - Текущий результат: `C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии` — `Lastdance.asi`, `LastdanceBuilder.exe`, `assets\`, `output\`, `README.md`, `lastdance_builder\`.
-- `Lastdance.asi`: 9 473 024 байт, PE32-i386, RCDATA 101 = 8 377 673 байт (JS + 21 байт), `.text` совпадает с рабочим `хтм гробы.asi`. В игре не проверялся.
+- `Lastdance.asi`: 9 473 024 байт, PE32-i386, `.text` совпадает с рабочим `хтм гробы.asi`. SHA256 `69B80C0E1DBEF9A9E85D27BFDA97C9FE0F40C44B1FDD46E2977FE877337B0C61`. В игре не проверялся.
+- Важный фикс: `DIALOG_MAINCSS_NEW/OLD` и `DIALOG_DEFAULT` в `original.js` — JS-плейсхолдеры внутри object literal. Их обязательно заменять даже при выключенных кастомных диалогах, иначе `SyntaxError` и HUD не грузится. `core.py` теперь делает это всегда + проверяет отсутствие маркеров; перед ASICPP опционально запускается `node --check`.
+- Установка в клиенте: `RADMIR CRMP\modloader\hud_loader\Lastdance.asi`; в корень класть нельзя — лаунчер удаляет неизвестные `.asi`.
 - `LastdanceBuilder.exe`: ~24.8 МБ, tkinter + PyInstaller, собран через `lastdance_builder\build_exe.bat`; `--selftest` проходит.
 - Исходники: `lastdance_builder\core.py` (PNG → JS → ASICPP), `builder.py` (GUI), `bundle\original.js`, `bundle\speedometers.js`, `assets\icons|logo|weapon|auth`, `tools\ASICPP.exe`.
 - Сборка: ASICPP CLI `ASICPP.exe --output out.asi script.js`; при кириллических путях вызывать напрямую через PowerShell `&`, не через `Start-Process -ArgumentList`.
