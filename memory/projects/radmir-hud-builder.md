@@ -1,4 +1,4 @@
-# RADMIR HUD BUILDER — конструктор HUD → самодостаточный .asi
+# Lastdance HUD Builder — конструктор HUD → самодостаточный .asi
 
 - Путь: `C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии` (папка «подгруз ии» — Output, референса там не было).
 - Референсы: `мой подгруз\src\rh_*.cpp` (D3D9 vtable-хук, SA-MP AddCommand, лог), `source` (CEF/JS-сборщик), `сборки\подгроуз\Создание` (HUD BUILDER, ассеты).
@@ -20,8 +20,22 @@
 - CPhysical::m_vecMoveSpeed +0x44 (speed km/h). HWND 0xC97C1C, пауза 0xB7CB49 — из previous ASI.
 - SA-MP RVA/сигнатуры — из `мой подгруз\src\rh_samp.cpp` (0.3.7-R1/R2/R3/R5, 0.3.DL).
 
-## Состояние
+## Состояние на 2026-12-03: переход на Lastdance / ASICPP
+
+- Текущий результат: `C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии` — `Lastdance.asi`, `LastdanceBuilder.exe`, `assets\`, `output\`, `README.md`, `lastdance_builder\`.
+- `Lastdance.asi`: 9 473 024 байт, PE32-i386, RCDATA 101 = 8 377 673 байт (JS + 21 байт), `.text` совпадает с рабочим `хтм гробы.asi`. В игре не проверялся.
+- `LastdanceBuilder.exe`: ~24.8 МБ, tkinter + PyInstaller, собран через `lastdance_builder\build_exe.bat`; `--selftest` проходит.
+- Исходники: `lastdance_builder\core.py` (PNG → JS → ASICPP), `builder.py` (GUI), `bundle\original.js`, `bundle\speedometers.js`, `assets\icons|logo|weapon|auth`, `tools\ASICPP.exe`.
+- Сборка: ASICPP CLI `ASICPP.exe --output out.asi script.js`; при кириллических путях вызывать напрямую через PowerShell `&`, не через `Start-Process -ArgumentList`.
+- Команды в JS: `/logo`, `/radar`, `/lastdance`, `/dialog`, `/interface`, `/speedometr`; регистрация через `window.podklyuchitKomanduChata`.
+- Защита: ASICPP-шаблон (VM/anti-debug) + JS-guard Lastdance (F12, Ctrl+Shift+I/J/C, Ctrl+U, контекстное меню на изображениях, маркер `__LASTDANCE_BUILD__`).
+- Брендинг: все `Epilepsia`/`epilepsia` заменяются на `Lastdance`/`lastdance` на этапе сборки; help-команда по умолчанию `/lastdance`.
+- Старый D3D9-вариант (`RADMIR_HUD_BUILDER.exe`, `engine/`, `builder/`, `examples/`, `projects/`, `tests/`) перемещён в `legacy_d3d9\` и не является основным.
+- Итоговый `.asi` самодостаточен: в игру копируется только он; `hud.json`, `textures/`, `logo.png`, `hud_image_0000.js`, `ScriptLoader.data` не нужны.
+
+## Историческое: D3D9-вариант (2026-12-02)
 
 - Готово: Builder (визуальный редактор, слои, 15 типов, dynamic vars, preview resolutions, hotkeys, Build ASI), C++ движок (D3D9 Present-хук, текстуры из памяти, /logo, /radar), демо-проект, README, smoke-тесты.
 - Проверено: сборка, PE32-i386, C++-парсер payload, CRC, `--selftest` в packaged exe. В игре не тестировалось.
 - `{ping}` = 0 (нет надёжного источника), `Fuel` — только визуальный тип; радар — свой overlay/рамка поверх CEF-радара Radmir.
+- Вывод: D3D9-путь заменён на CEF/JS + ASICPP; старые адреса GTA SA ниже сохранены только как справка.

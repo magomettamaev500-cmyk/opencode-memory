@@ -165,3 +165,14 @@
 ## 2026-12-02 — Очистка папки подгруза
 
 - В C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии удалены build/, dist/, *.spec, __pycache__, дубли .asi, временные test outputs. Оставлены RADMIR_HUD_BUILDER.exe, MyHUD.asi, README.md, engine/, builder/, examples/, tests/.
+
+## 2026-12-03 — Lastdance HUD: ASICPP-сборка и билдер
+
+- Собран новый самодостаточный CEF-HUD `C:\Users\rodio\OneDrive\Рабочий стол\подгруз ии\Lastdance.asi` (9 473 024 байт, PE32-i386, RCDATA 101 = 8 377 673 байт). `.text` совпадает с рабочим `хтм гробы.asi`.
+- Найден CLI ASICPP: `ASICPP.exe --output out.asi script.js`; он пакует JS в RCDATA 101 и добавляет 21 байт служебных данных. Прямой вызов через PowerShell `&` работает с кириллическими путями, `Start-Process -ArgumentList` ломает аргументы.
+- Сделан `LastdanceBuilder.exe` (~24.8 МБ): PNG → `window.konfigHud` → JS → ASICPP → `.asi`. Исходники — `lastdance_builder\` (`core.py`, `builder.py`, `bundle\`, `assets\`, `tools\ASICPP.exe`, `build_exe.bat`).
+- Команды `/logo`, `/radar`, `/lastdance`, `/dialog`, `/interface`, `/speedometr` берутся из `bundle\original.js` и регистрируются через `window.podklyuchitKomanduChata`.
+- Защита: ASICPP-шаблон (VM/anti-debug) + Lastdance-guard в JS (F12, Ctrl+Shift+I/J/C, Ctrl+U, контекстное меню на IMG, маркер сборки).
+- Брендинг Epilepsia → Lastdance выполняется на этапе генерации JS; help-команда по умолчанию `/lastdance`.
+- Старый D3D9-вариант перемещён в `legacy_d3d9\`; в корне остались `Lastdance.asi`, `LastdanceBuilder.exe`, `assets\`, `output\`, `README.md`, `lastdance_builder\`.
+- Проверено: `LastdanceBuilder.exe --selftest` (exit 0), PE/RCDATA, наличие команд в JS, отсутствие внешних ссылок на `hud.json`/`textures/`/`logo.png`. В игре не проверялось.

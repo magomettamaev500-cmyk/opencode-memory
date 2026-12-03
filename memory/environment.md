@@ -143,6 +143,10 @@
   (`builder.exe` → `jspath\*.js` → `ScriptLoaderData1.exe` → `.slpkg` →
   `ScriptLoaderData2.exe` → `ScriptLoader.data`). Полная рабочая копия с
   картинками — `Рабочий стол\эпелепсия сурс`.
+- Актуальный Lastdance-сборщик: `Рабочий стол\подгруз ии\lastdance_builder`
+  (`core.py`, `builder.py`, `bundle\`, `assets\`, `tools\ASICPP.exe`).
+  ASICPP CLI: `ASICPP.exe --output out.asi script.js`; результат — один `.asi`
+  с JS в RCDATA 101.
 
 ### Известные директории в профиле
 
