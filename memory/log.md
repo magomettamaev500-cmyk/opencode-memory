@@ -206,3 +206,12 @@
 - `LastdanceBuilder.exe` пересобран: 25 041 449 байт.
 - Установлено в клиент как `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\fix_hud.asi` (бэкап прежнего — `подгруз ии\backup\fix_hud_before_fontfix.asi`). Пользователь ставит HUD именно как `fix_hud.asi`, а не `hud.asi`; лаунчер этот файл не трогает.
 - README обновлён: копировать только `.asi` в корень, не держать два HUD-`.asi`, запускать `samp.exe` напрямую.
+
+## 2026-12-04 — Lastdance: фикс фризов
+
+- Найден баг: `MutationObserver` на `#app` в `initLogoModule` вызывал `applyLogoSize()` на каждое изменение DOM. `applyLogoSize` безусловно удалял и создавал `<style>` + делал `querySelectorAll` по логотипам — постоянный пересчёт стилей, отсюда фризы.
+- В рабочем референсе `подгруз аси` такого observer нет; сравнение строк exe подтвердило, что баг наш.
+- Убраны `MutationObserver`, `startObserver` и `setTimeout(startObserver, 2000)`; inline-цикл по логотипам убран. `applyLogoSize` идемпотентен: пересоздаёт `<style>` только при смене размера, CSS с `!important` применяется и к позже смонтированным `<img>`.
+- Safe-zone observer: добавлен debounce 50 мс и marker `__lastdanceSafeZone`, чтобы не пересобирать контейнеры без изменений. `scheduleHudScaleFix` останавливает интервал после первого успешного `HudScaleFix` (раньше 60 пустых тиков по 500 мс).
+- Пересобрано: `Lastdance.asi` 10 149 376 байт, SHA256 `033C2B266A8FD6EE5B32CF546448D72F89D693905F768AD926ADD8794DECC234`; JS 9 053 806 байт, `node --check` OK; `core.py --selftest` OK; `LastdanceBuilder.exe` 25 042 508 байт, `--selftest` ExitCode 0.
+- Установлено в `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\fix_hud.asi`.
