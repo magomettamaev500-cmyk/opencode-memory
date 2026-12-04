@@ -185,3 +185,24 @@
 - Добавлена опциональная проверка `node --check` перед ASICPP; если Node есть — битый JS не упакуется.
 - Причина №2: ASI не лежал в клиенте. В `RADMIR CRMP\modloader\hud_loader` было пусто; лаунчер удаляет `.asi` из корня. Рабочая установка — `modloader\hud_loader\Lastdance.asi`.
 - Проверено: `node --check` для дефолтной и кастомной сборки = 0; `LastdanceBuilder.exe --selftest` = 0; новый SHA256 `Lastdance.asi` = `69B80C0E1DBEF9A9E85D27BFDA97C9FE0F40C44B1FDD46E2977FE877337B0C61`.
+
+## 2026-12-03 — Lastdance: финальная сборка и ограничение установки
+
+- `Lastdance.asi` пересобран: 10 025 472 байт, SHA256 `4CBD2C7C5D789AD0C5AD6CB50132B1F79ED055BA901938A43EAAF50AA7D7CADB`; JS 8 930 120 байт, `node --check` OK; браузерный smoke-тест PASS.
+- В `bundle\fonts` 10 GothamPro TTF; `core.embed_fonts()` заменяет `/font/*.ttf` на `data:font/ttf;base64`, лог сборки `fonts: embedded 10/10`.
+- `LastdanceBuilder.exe` 25 041 984 байт; PyInstaller-архив содержит `bundle\fonts\*`; `core.py --selftest` проходит.
+- ASICPP нельзя ставить в `modloader\hud_loader`: `std-asi` возвращает `0x45A`. Рабочий путь — только корень клиента как `hud.asi`.
+- RADMIR Launcher при запуске игры восстанавливает штатный `hud.asi` (6 391 808 байт): наш файл 10 025 472 байт был заменён. Для проверки: закрыть игру и лаунчер, запустить `install_hud.bat`, затем `samp.exe` напрямую.
+- README обновлён; `output\Lastdance.asi` — финальная копия; временные `build/dist/spec/__pycache__` удалены.
+
+
+## 2026-12-04 — Lastdance: HTTPS-шрифты и фикс /dialog
+
+- Причина «стоковых» шрифтов: сборка с `data:font/ttf;base64` в клиенте визуально не применилась (вероятно CSP/старый CEF). В рабочем референсе `подгруз аси` шрифты грузятся по HTTPS из `raw.githubusercontent.com/Fonts-Limit/Fonts/refs/heads/main/gothampro_*.ttf`.
+- Перенёс эту схему в `bundle/original.js`: 10 `@font-face` теперь HTTPS + вшитый base64-fallback, добавлен алиас семейства `GothamPro` (раньше CSS ссылался на него, а `@font-face` с таким именем не было).
+- `/dialog` не возвращал новый стиль: `applyDialogStyle` делал `if (!css) return` до удаления старого `<style>`. Теперь старый элемент удаляется всегда, выбор пишется в `localStorage`, `addDialogInQueue` оборачивается и переприменяет стиль после открытия. `resolveDialogChoice` сначала смотрит `listitem`, потом текст.
+- В GUI «Кастомные диалоги» включены по умолчанию, `--selftest` тоже собирает с диалогами.
+- Новый `Lastdance.asi`: 10 148 864 байт, SHA256 `0B01B7C7BB584080BE7075BE320503CA3E614B3B4F8F78993A96FE2E77E7611D`; JS 9 053 322 байт; `node --check` OK; `core.py --selftest` OK (10 148 864 байт).
+- `LastdanceBuilder.exe` пересобран: 25 041 449 байт.
+- Установлено в клиент как `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\fix_hud.asi` (бэкап прежнего — `подгруз ии\backup\fix_hud_before_fontfix.asi`). Пользователь ставит HUD именно как `fix_hud.asi`, а не `hud.asi`; лаунчер этот файл не трогает.
+- README обновлён: копировать только `.asi` в корень, не держать два HUD-`.asi`, запускать `samp.exe` напрямую.
