@@ -45,3 +45,39 @@
 - Проверено: сборка, PE32-i386, C++-парсер payload, CRC, `--selftest` в packaged exe. В игре не тестировалось.
 - `{ping}` = 0 (нет надёжного источника), `Fuel` — только визуальный тип; радар — свой overlay/рамка поверх CEF-радара Radmir.
 - Вывод: D3D9-путь заменён на CEF/JS + ASICPP; старые адреса GTA SA ниже сохранены только как справка.
+
+## 2026-12-05: переход на Loader.asi + uiresources/hud
+
+- Текущий клиент: официальный HUD-загрузчик `radmir-hudloader.asi`
+  (6 142 992 байт) + `uiresources/` (index.html, assets, images). Файлов
+  `hud.asi` и `oss_hud.asi` в корне нет. `modloader\hud_loader` не используется.
+- Рабочий референс «чужого подгруза»:
+  `C:\Users\rodio\Downloads\викенд офентер\викенд офентер` — `Loader.asi`
+  (1 041 408 байт) + `uiresources/hud/{script.js,image.js,loader.js,radar.js,mods.js}`.
+  `Loader.asi` инжектит пять JS в существующий UI; `mods.js` грузится последним.
+- `Loader.asi` импортирует `WININET` и файловые API, но URL-строк в бинарнике
+  нет; строки путей — локальные `uiresources/hud/*.js`. Совместимость с
+  `radmir-hudloader.asi` 2026-09 не подтверждена.
+- Новый пакет Lastdance: `lastdance_builder/bundle/inject/` (`Loader.asi`,
+  `loader.js`, `script.js`, `image.js`, `radar.js`); сборка —
+  `core.build_inject_pack`, CLI `LastdanceBuilder.exe --pack`, GUI-кнопка
+  «СОБРАТЬ HUD-ПАКЕТ (Loader.asi)». Результат: `output/inject/`.
+- `install_hud.bat` теперь: бэкап → удаление `hud.asi`/`Lastdance.asi`/
+  `modloader\hud_loader\Lastdance.asi` → копирование `Loader.asi` и
+  `uiresources/hud`; `radmir-hudloader.asi` не трогает. Откат —
+  `uninstall_hud.bat`.
+- `oldInfoCard` отключён (`LASTDANCE_ENABLE_OLD_INFO_CARD = false`): он
+  подменял `App.$refs`/`openInterface` для Business/Appartament и ломал
+  скины/гардероб. Safe-zone `MutationObserver` на `document.body` заменён
+  polling раз в 1 с; внешний `ScriptLoader-hud/interface/style.css` убран.
+- `assemble_js` при `getLoaderHudApi()` использует
+  `loaderModule.addNewInterfaces.addNewHud/addNewSpeedometer`; для спидометра
+  className `speedometr`, чтобы контейнер получил CSS-класс.
+- Размеры `mods.js`: из исходников (`lastdance_builder/assets`, 6.08 МБ PNG) —
+  9 054 992 байт; из frozen EXE (`assets/` рядом с EXE, 4.30 МБ, новее
+  2026-12-04) — 6 682 592 байт. `assets_dir()` у EXE предпочитает папку рядом
+  с EXE, поэтому GUI/`--pack` берут актуальные пользовательские ассеты.
+- Browser-мок-тест обоих пакетов: HUD и спидометр смонтированы, stock HUD
+  скрыт, money `123.456`, health `100`, speed `228`, console errors пуст.
+- В реальном клиенте не проверено: краш через 1–2 мин, скины, `/logo`,
+  `/radar`, выживание `Loader.asi` после RADMIR Launcher.

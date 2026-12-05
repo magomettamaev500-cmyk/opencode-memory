@@ -215,3 +215,25 @@
 - Safe-zone observer: добавлен debounce 50 мс и marker `__lastdanceSafeZone`, чтобы не пересобирать контейнеры без изменений. `scheduleHudScaleFix` останавливает интервал после первого успешного `HudScaleFix` (раньше 60 пустых тиков по 500 мс).
 - Пересобрано: `Lastdance.asi` 10 149 376 байт, SHA256 `033C2B266A8FD6EE5B32CF546448D72F89D693905F768AD926ADD8794DECC234`; JS 9 053 806 байт, `node --check` OK; `core.py --selftest` OK; `LastdanceBuilder.exe` 25 042 508 байт, `--selftest` ExitCode 0.
 - Установлено в `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\fix_hud.asi`.
+
+## 2026-12-05 — Lastdance: Loader.asi + uiresources/hud
+
+- Причина конфликта: установка `Lastdance.asi` как `hud.asi`/`fix_hud.asi`
+  создаёт второй HUD-ASI рядом с официальным `radmir-hudloader.asi`; клиент
+  падает через 1–2 минуты.
+- Перешли на схему «чужого подгруза»: `Loader.asi` + `uiresources/hud/`.
+  `mods.js` грузится последним, использует
+  `loaderModule.addNewInterfaces.addNewHud/addNewSpeedometer`.
+- `oldInfoCard` отключён по умолчанию: он ломал официальные
+  Business/Appartament и скины через `App.$refs`/`openInterface`.
+- Safe-zone `MutationObserver` на `document.body` заменён polling раз в 1 с:
+  observer срабатывал на каждое изменение Vue-UI и мог фризить CEF.
+- Собраны два пакета: исходный 9 054 992 байт (`lastdance_builder/assets`) и
+  frozen-EXE 6 682 592 байт (`assets/` рядом с EXE, новее). Оба проходят
+  `node --check` и browser-мок (HUD, спидометр, stock hidden, без ошибок).
+- `install_hud.bat` обновлён: бэкап, удаление старых HUD-ASI, копирование
+  `Loader.asi` + `uiresources/hud`, `radmir-hudloader.asi` не трогается.
+  Добавлен `uninstall_hud.bat`.
+- `LastdanceBuilder.exe` пересобран с `--pack` и GUI-кнопкой пакета.
+- Осталось проверить в игре: краш 1–2 мин, скины, `/logo`, `/radar`,
+  выживание `Loader.asi` после лаунчера.
