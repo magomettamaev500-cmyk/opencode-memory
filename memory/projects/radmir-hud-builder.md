@@ -81,3 +81,13 @@
   скрыт, money `123.456`, health `100`, speed `228`, console errors пуст.
 - В реальном клиенте не проверено: краш через 1–2 мин, скины, `/logo`,
   `/radar`, выживание `Loader.asi` после RADMIR Launcher.
+
+## 2026-12-05: откат Loader-пака -> один Lastdance.asi (актуально)
+
+- Решение от 2026-12-05 про `Loader.asi + uiresources/hud` ОТМЕНЕНО по требованию пользователя: HUD должен быть одним `.asi` в корне игры, без полного лоадера.
+- Удалены из игры `Loader.asi` и `uiresources/hud`; `radmir-hudloader.asi` не трогался.
+- Собран single ASI: `output/Lastdance.asi` (7 778 304 байт), JS 6 682 862 байт, из корневых `assets/` (новее, меньше payload чем 9 MB старой сборки).
+- Фиксы в `lastdance_builder/bundle/original.js`: safe-zone `MutationObserver` на body заменён на polling 1с; `oldInfoCard` выключен по умолчанию; убран внешний Font Awesome; исправлен двойной `hookInterface` в standalone-пути (guard `hooked`); безопасный `String(args[5] ?? '')`; защита от повторной установки logo-хука; команды чата матчятся по префиксу (`/logo 20 6`); убрана внешняя postimg-зависимость safe-zone.
+- `install_hud.bat`/`uninstall_hud.bat`/`README.md` переписаны под установку одного `Lastdance.asi`; не трогают другие `.asi`.
+- GUI/CLI Builder: кнопка/`--pack` HUD-пакета скрыты; основной путь — `--build` / "Собрать ASI".
+- Не проверено в игре: краш 1-2 мин, скины, `/logo`, `/radar`, поведение защиты на реальном клиенте. Если крашит — тест с `protection=False` и бисект модулей.

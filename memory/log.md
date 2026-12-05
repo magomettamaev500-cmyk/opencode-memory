@@ -237,3 +237,10 @@
 - `LastdanceBuilder.exe` пересобран с `--pack` и GUI-кнопкой пакета.
 - Осталось проверить в игре: краш 1–2 мин, скины, `/logo`, `/radar`,
   выживание `Loader.asi` после лаунчера.
+
+## 2026-12-05 — Lastdance: откат к одному .asi
+
+- По запросу пользователя отменён Loader.asi+uiresources/hud; HUD снова один `Lastdance.asi` в корень.
+- Исправлены crash/bug точки в `original.js` (observer->polling, oldInfoCard off, double hookInterface guard, no external font-awesome, safe args parsing, chat prefix match, no postimg).
+- Собран `output/Lastdance.asi` 7.78 MB (JS 6.68 MB, root assets). Установлен в корень игры; чужой `radmir-hudloader.asi` не трогался.
+- In-game проверка не делалась (нужен пользователь).
