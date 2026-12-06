@@ -244,3 +244,16 @@
 - Исправлены crash/bug точки в `original.js` (observer->polling, oldInfoCard off, double hookInterface guard, no external font-awesome, safe args parsing, chat prefix match, no postimg).
 - Собран `output/Lastdance.asi` 7.78 MB (JS 6.68 MB, root assets). Установлен в корень игры; чужой `radmir-hudloader.asi` не трогался.
 - In-game проверка не делалась (нужен пользователь).
+
+## 2026-12-06 — HUD PNG Extractor: PNG из .asi-худов
+
+- Собран `HUD_PNG_Extractor.exe` + исходник + README в
+  `Рабочий стол\пнг достать из худа`.
+- Понимает `.asi` ASICPP (RCDATA 101, XOR `BABEDEADBEEFCAFE`, заголовок 14 байт)
+  и обычные `.js`.
+- Категории: `icons`, `logo`, `weapon`, `auth`; прочие картинки — опционально
+  в `other`.
+- Проверено на `fix_01.asi`, `хтм гробы.asi`, `hud_image_0000.asi`,
+  `Lastdance.asi`: 76–79 файлов, все PNG валидны.
+- Детали формата и решений — `memory/projects/hud-png-extractor.md`.
+
