@@ -7,6 +7,7 @@
 - Назначение: доставать PNG-картинки `icons`, `logo`, `weapon`, `auth`, `speedometer` из `.asi`-худов ASICPP, Yorenov HUD и обычных `.js/.txt`.
 - GUI на tkinter; exe собран PyInstaller 6.22.3 (onefile, windowed, с `loader32.exe`).
 - Поддержан CLI: `--input`, `--output`, `--save-js`, `--other`, `--always-subfolder`, `--no-overwrite`, `--no-messagebox`.
+- Поддержка TXD (RenderWare texture dictionary): текстуры декодируются в PNG (A8R8G8B8, DXT1/3/5, палитра 8-bit).
 
 ## Формат ASICPP
 
@@ -39,6 +40,7 @@
 - `Lastdance.asi` — 79: 13 icons, 21 logo, 44 weapon, 1 auth.
 - `0081_images_yorenov_mods.txt` (прямой asset) — 80 файлов: 12 icons, 21 logo, 44 weapon, 1 auth, 2 speedometer (+8 other).
 - `yorenov-sborki — копия (81)_protected.asi` — извлечение через fallback на `0081_images_yorenov_mods.txt`: 80 файлов, OK.
+- `MobileHud/mobilescs.txd` (89 МБ, 9 текстур 1920x1080 A8R8G8B8) — извлечено 9 PNG, OK.
 
 ## Решения
 
