@@ -257,3 +257,12 @@
   `Lastdance.asi`: 76–79 файлов, все PNG валидны.
 - Детали формата и решений — `memory/projects/hud-png-extractor.md`.
 
+## 2026-12-07 — HUD PNG Extractor: вкладка «Из запущенной игры»
+
+- Разобрано видео `123.mp4`: RADMIR CRMP, HUD-JS с `data:image/png;base64`; внешний `unforget-imag.exe` ждёт `gta_sa.exe` и сохраняет `unforget-image.js`, затем пользователь декодирует его в `image_N.png`.
+- В `HUD_PNG_Extractor` добавлена вкладка «Из запущенной игры»: выбор процесса, сканирование памяти, импорт готового JS, отдельная папка `game_hud`.
+- Сканер памяти: `OpenProcess` + `VirtualQueryEx` + `ReadProcessMemory`, ASCII/UTF-8 и UTF-16LE, адреса < 4 ГБ, `SeDebugPrivilege`, дедуп по байтам.
+- Сохраняются PNG в `other`, `game_hud_source.js` и `game_hud_images.js`; CLI `--process gta_sa.exe`.
+- Проверено на 32-битном `test32.exe` (frozen exe): PNG + JS извлекаются; живой тест на `gta_sa.exe` не делался.
+- Версия 1.2, exe пересобран.
+

@@ -6,7 +6,7 @@
 - Файлы: `HUD_PNG_Extractor.exe`, `hud_png_extractor.py`, `loader32.exe`, `README.txt`.
 - Назначение: доставать PNG-картинки `icons`, `logo`, `weapon`, `auth`, `speedometer` из `.asi`-худов ASICPP, Yorenov HUD и обычных `.js/.txt`.
 - GUI на tkinter; exe собран PyInstaller 6.22.3 (onefile, windowed, с `loader32.exe`).
-- Поддержан CLI: `--input`, `--output`, `--save-js`, `--other`, `--always-subfolder`, `--no-overwrite`, `--no-messagebox`.
+- Поддержан CLI: `--input`, `--output`, `--process`, `--save-js`, `--other`, `--always-subfolder`, `--no-overwrite`, `--no-messagebox`.
 - Поддержка TXD (RenderWare texture dictionary): текстуры декодируются в PNG (A8R8G8B8, DXT1/3/5, палитра 8-bit).
 
 ## Формат ASICPP
@@ -32,6 +32,19 @@
 - Для таких файлов программа: определяет имя asset-файла по строкам/имени `.asi`, ищет его рядом, при необходимости скачивает публичный `NNNN_images_yorenov_mods.txt` из `https://github.com/chifuyu1337/chifuyu1337`.
 - Есть 32-битный helper `loader32.exe` (MinGW i686): патчит `LdrpCallInitRoutine`, возвращает `TRUE`, ловит исключения через VEH, дампит образ ASI. Исходник был в temp (`loader32.cpp`); helper скопирован в папку проекта и включается в exe.
 
+## Извлечение из запущенной игры (RADMIR / MEGA LOW PC GTA)
+
+- HUD многих сборок грузится в `gta_sa.exe` как JS (V8: `v8.dll`, `v8_context_snapshot.bin`), картинки — `data:image/png;base64,...`.
+- Вкладка «Из запущенной игры»: процесс (по умолчанию `gta_sa.exe`), «СКАНИРОВАТЬ ПАМЯТЬ», импорт готового JS, вывод в `game_hud`.
+- Сканер: `OpenProcess(QUERY_INFORMATION|VM_READ)` + `VirtualQueryEx` + `ReadProcessMemory`; адреса < 4 ГБ (GTA SA — 32-битная); `SeDebugPrivilege` включается автоматически.
+- Ищет `data:image/` в ASCII/UTF-8 и UTF-16LE, вырезает base64 до недопустимого символа; дедуп по байтам; сохраняет PNG в `other` (`image_N`).
+- Дополнительно сохраняет `game_hud_source.js` (исходный JS из памяти) и `game_hud_images.js` (синтетический JS со всеми картинками).
+- Импорт готового JS (`unforget-image.js` из видео) — fallback, если античит блокирует чтение памяти.
+- CLI: `--process gta_sa.exe --output ... --other --save-js`.
+- В видео `unforget-imag.exe` ждёт `gta_sa.exe` и сохраняет `unforget-image.js`; пользователь затем декодирует его в `image_0.png…`.
+- Проверено: сканер на 32-битном тестовом процессе (`test32.exe`) находит PNG и JS; frozen exe `--process test32.exe` сохраняет `other/image_0.png`, `game_hud_images.js`, `game_hud_source.js`.
+- Живой тест на реальном `gta_sa.exe` не делался (игра не запущена у агента); неизвестно, блокирует ли античит `OpenProcess`.
+
 ## Проверка
 
 - `fix_01.asi` — 79 файлов: 13 icons, 21 logo, 44 weapon, 1 auth.
@@ -41,6 +54,7 @@
 - `0081_images_yorenov_mods.txt` (прямой asset) — 80 файлов: 12 icons, 21 logo, 44 weapon, 1 auth, 2 speedometer (+8 other).
 - `yorenov-sborki — копия (81)_protected.asi` — извлечение через fallback на `0081_images_yorenov_mods.txt`: 80 файлов, OK.
 - `MobileHud/mobilescs.txd` (89 МБ, 9 текстур 1920x1080 A8R8G8B8) — извлечено 9 PNG, OK.
+- `test32.exe` (статический 32-битный тест с `data:image` в `.rdata`): frozen exe `--process test32.exe` → `other/image_0.png`, `game_hud_images.js`, `game_hud_source.js`.
 
 ## Решения
 
@@ -53,4 +67,6 @@
 ## Ограничения
 
 - Если `.asi` защищён нестандартно и PNG не лежат ни внутри, ни во внешнем asset-файле, программа сообщит об ошибке.
+- Режим «Из запущенной игры» читает память процесса: нужны права администратора; античит игры может блокировать `OpenProcess` — тогда импорт готового JS.
+- Сканер рассчитан на 32-битный `gta_sa.exe` (адреса < 4 ГБ); 64-битные процессы не поддерживаются.
 - Программа не запускает игру.
