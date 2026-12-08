@@ -266,3 +266,22 @@
 - Проверено на 32-битном `test32.exe` (frozen exe): PNG + JS извлекаются; живой тест на `gta_sa.exe` не делался.
 - Версия 1.2, exe пересобран.
 
+## 2026-12-08 — Lastdance HUD: polling вместо Proxy, установка как hud.asi
+
+- Клиент фактически грузит `hud.asi`; новый фикс установлен в
+  `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\hud.asi` (6 307 840 байт,
+  SHA256 `c03669408f26c57e…`). Старый `hud.asi` 6 302 720 сохранён в `backup`.
+- Убраны клонированные Proxy для `hud.info`, `hud.speedometer` и
+  `hud.speedometer.params`; в `speedometers.js` старый мост спидометра тоже
+  переведён на polling раз в 100 мс. Method-обёртки вызывают оригиналы.
+- Добавлен кэш неизменившихся значений, чтобы не переписывать DOM и base64
+  `<img src>` каждый кадр.
+- `DEFAULT_ASI_NAME` теперь `hud.asi`; builder `--build` реально собирает
+  `output/hud.asi`; source-режим берёт корневые `assets/`.
+- `LastdanceBuilder.exe` пересобран (23 294 142 байт, SHA256
+  `addcc69925e723e4…`). Дистрибутив `Рабочий стол\подгруз` очищен: exe,
+  `hud.asi`, bat-файлы, README и `assets/` — без исходников.
+- Не проверено в игре: краш 1–2 мин, скины, `/logo`, `/radar`. Crash-логи до
+  фикса указывали на `nvwgf2um.dll`/`drvstore.dll`; `cohtml_default.log`
+  содержал спам assertion про data-bind.
+

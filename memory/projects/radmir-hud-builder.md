@@ -91,3 +91,41 @@
 - `install_hud.bat`/`uninstall_hud.bat`/`README.md` переписаны под установку одного `Lastdance.asi`; не трогают другие `.asi`.
 - GUI/CLI Builder: кнопка/`--pack` HUD-пакета скрыты; основной путь — `--build` / "Собрать ASI".
 - Не проверено в игре: краш 1-2 мин, скины, `/logo`, `/radar`, поведение защиты на реальном клиенте. Если крашит — тест с `protection=False` и бисект модулей.
+
+## 2026-12-08: polling вместо Proxy, установка как hud.asi
+
+- Фактически клиент грузит `hud.asi` из корня, а не `Lastdance.asi`. Старый
+  `hud.asi` в игре был 6 302 720 байт (SHA256 `70549269920245e4…`), это не
+  последняя сборка. Новый фикс установлен именно как
+  `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\hud.asi`.
+- Текущий `hud.asi`: 6 307 840 байт, SHA256
+  `c03669408f26c57efc4a44532e44a4a80febb8f50dd07cbbb1f772a786db9671`.
+- Главный фикс краша: убраны подмены `hud.info` / `hud.speedometer` /
+  `hud.speedometer.params` на клонированные `Proxy`. Это было не только в
+  `original.js`, но и в `bundle/speedometers.js` (`bridgeHud`) — старый мост
+  кастомного спидометра. Теперь `original.js` и `speedometers.js` раз в 100 мс
+  читают оригинальные объекты игры и кормят HUD через `onChangeInfo`.
+- Method-обёртки (`openInfo`, `hideInfo`, `setServer`, `setBonus`,
+  `showTachometer`, `hideTachometer`, `setTurnLightStatus`) всегда вызывают
+  оригинальный метод. Добавлен кэш неизменившихся значений (`_lastInfo`), чтобы
+  не переписывать DOM и не пересоздавать base64 `<img src>` каждый кадр.
+- `core.DEFAULT_ASI_NAME = "hud.asi"`; `assets_dir()` в source-режиме берёт
+  корневые `assets/`, `default_output_dir()` пишет в корневой `output/`.
+  `builder.py --build` теперь реально собирает `output/hud.asi` (раньше флага
+  `--build` не было).
+- `LastdanceBuilder.exe` пересобран: 23 294 142 байт, SHA256
+  `addcc69925e723e4f41c0f7239d529c9e5aa654944fe582cd9c5262385a290b8`.
+  PyInstaller теперь вшивает корневые `assets/` (не старые
+  `lastdance_builder/assets`).
+- Дистрибутив `C:\Users\rodio\OneDrive\Рабочий стол\подгруз` очищен от
+  исходников: только `LastdanceBuilder.exe`, `hud.asi`, `install_hud.bat`,
+  `uninstall_hud.bat`, `README.md`, `assets/{icons,logo,weapon,auth}`.
+  `LastdanceBuilder.exe --build` в этой папке проверен: даёт тот же `hud.asi`.
+- `install_hud.bat` ставит `hud.asi`, бэкапит прежний в
+  `backup\hud.asi.bak`, удаляет только мои старые `Lastdance.asi`,
+  `Loader.asi`, `uiresources/hud`; чужие `.asi` не трогает.
+- В игре ещё не проверено: исчез ли краш через 1–2 минуты, скины, `/logo`,
+  `/radar`. Crash-логи до фикса: `gta_sa.exe` падал в `nvwgf2um.dll`,
+  `drvstore.dll`, `unknown` (`c0000005`, `c0000409`, `c00001a5`);
+  `cohtml_default.log` содержал 204 одинаковых assertion
+  `Can't use data-bind API when document is not yet created!`.
