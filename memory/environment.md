@@ -74,9 +74,9 @@
   (без `--virtual-time-budget` JS-анимации/шрифты могут не успеть).
 - Повторные запуски лучше с отдельным `--user-data-dir`, иначе бывает, что
   файл не перезаписывается.
-- `PIL`/Pillow не установлены. Ресайз и размеры PNG — через
-  `Add-Type -AssemblyName System.Drawing` (пути в `FromFile`/`Save` только
-  абсолютные, иначе `FileNotFoundException`).
+- `PIL`/Pillow установлены (проверено 2026-12-09; `python -c "import PIL"`).
+- Для ресайза/размеров PNG без Pillow — `Add-Type -AssemblyName System.Drawing`
+  (пути в `FromFile`/`Save` только абсолютные, иначе `FileNotFoundException`).
 - Шрифты Google Fonts качаются без ключа:
   CSS `https://fonts.googleapis.com/css2?family=<Name>` → из него `.ttf`-ссылка,
   если отдать User-Agent старый/IE — придёт TTF вместо woff2.

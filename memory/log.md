@@ -285,3 +285,22 @@
   фикса указывали на `nvwgf2um.dll`/`drvstore.dll`; `cohtml_default.log`
   содержал спам assertion про data-bind.
 
+## 2026-12-09 — HUD PNG Extractor 1.3: TXD-палитра и OSS GAMEPLAY САКУРА
+
+- Найдена и исправлена ошибка TXD-декодера: `raster_type == 4` и `depth == 8`
+  ошибочно считались признаками палитры. Из-за этого у 32-битных/DXT-текстур
+  `dataSize` читался со сдвигом, и большинство PNG были пустыми (одинаковые
+  143-байтные файлы).
+- Палитра теперь только по `rasterFormat & 0x2000` (PAL8) или `& 0x4000` (PAL4);
+  размер первого мипа считается по формату. Версия 1.3, exe пересобран,
+  проверен на TXD.
+- Из RAR `OSS GAMEPLAY САКУРА` извлечены `models/hud.txd` (71 PNG),
+  `models/txd/hud.txd` (17), `models/txd/CUSTOM.txd` (10),
+  `Прицел из ролика/hud.txd` (71) и отдельные `siteM16.png`, `mouse.png`,
+  `drinks_0.png`; итог 172 PNG, 100 уникальных. Результат —
+  `Рабочий стол\пнг достать из худа\OSS GAMEPLAY САКУРА PNG`
+  (+ ZIP, отчёт, галерея, превью).
+- `ModsLoader.asi` — Themida/WinLicense, открытых PNG нет; `ModsLoader.build` —
+  CryptoJS AES, словарный подбор пароля не дал результата. HUD сборки лежит в
+  локальных TXD.
+

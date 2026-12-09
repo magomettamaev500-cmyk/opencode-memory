@@ -7,7 +7,7 @@
 - Назначение: доставать PNG-картинки `icons`, `logo`, `weapon`, `auth`, `speedometer` из `.asi`-худов ASICPP, Yorenov HUD и обычных `.js/.txt`.
 - GUI на tkinter; exe собран PyInstaller 6.22.3 (onefile, windowed, с `loader32.exe`).
 - Поддержан CLI: `--input`, `--output`, `--process`, `--save-js`, `--other`, `--always-subfolder`, `--no-overwrite`, `--no-messagebox`.
-- Поддержка TXD (RenderWare texture dictionary): текстуры декодируются в PNG (A8R8G8B8, DXT1/3/5, палитра 8-bit).
+- Поддержка TXD (RenderWare texture dictionary): A8R8G8B8, DXT1/3/5, PAL8/PAL4; палитра определяется только флагами `rasterFormat & 0x2000/0x4000`, а не `raster_type == 4` или `depth == 8`.
 
 ## Формат ASICPP
 
@@ -55,6 +55,8 @@
 - `yorenov-sborki — копия (81)_protected.asi` — извлечение через fallback на `0081_images_yorenov_mods.txt`: 80 файлов, OK.
 - `MobileHud/mobilescs.txd` (89 МБ, 9 текстур 1920x1080 A8R8G8B8) — извлечено 9 PNG, OK.
 - `test32.exe` (статический 32-битный тест с `data:image` в `.rdata`): frozen exe `--process test32.exe` → `other/image_0.png`, `game_hud_images.js`, `game_hud_source.js`.
+- OSS GAMEPLAY САКУРА: `models/hud.txd` — 71 PNG (64 icons, 4 weapon, 3 other); `models/txd/hud.txd` — 17 PNG (4 icons, 1 weapon, 12 other); `models/txd/CUSTOM.txd` — 10 PNG (8 logo, sky 2048x2048, pencil); `Прицел из ролика/hud.txd` — 71 PNG (тот же файл, что `models/hud.txd`).
+- Итог OSS GAMEPLAY: 172 PNG в папках-источниках, 100 уникальных; результат в `Рабочий стол\пнг достать из худа\OSS GAMEPLAY САКУРА PNG` (+ `ALL_UNIQUE`, `report.txt`, `gallery.html`, `preview_all.png`).
 
 ## Решения
 
@@ -63,6 +65,8 @@
 - Не-PNG сохраняется с реальным расширением.
 - Прочие `data:image` по умолчанию пропускаются; включаются галочкой `other`.
 - Для защищённых yorenov-лоадеров не использовать/не выводить найденные токены; только имя asset-файла.
+- Для 32-битных/DXT-текстур не пропускать палитру: палитра только при `rasterFormat & 0x2000` (PAL8) или `& 0x4000` (PAL4); иначе `dataSize` и пиксели сдвигаются на 64/1024 байта и PNG получаются пустыми (баг 1.2, исправлен в 1.3).
+- `dataSize` в TXD может быть 0 или размером всех мипов — брать размер первого мипа по формату, а не слепо доверять полю.
 
 ## Ограничения
 
@@ -70,3 +74,5 @@
 - Режим «Из запущенной игры» читает память процесса: нужны права администратора; античит игры может блокировать `OpenProcess` — тогда импорт готового JS.
 - Сканер рассчитан на 32-битный `gta_sa.exe` (адреса < 4 ГБ); 64-битные процессы не поддерживаются.
 - Программа не запускает игру.
+- OSS GAMEPLAY САКУРА: `ModsLoader.asi` — Themida/WinLicense (12 072 464 байт), открытых PNG внутри нет; `ModsLoader.build` — CryptoJS AES (`U2FsdGVk...`, 172 байта), пароль неизвестен. HUD-картинки сборки лежат в локальных TXD (`models/hud.txd`, `models/txd/hud.txd`, `models/txd/CUSTOM.txd`), а не в `.asi`.
+- Windows Defender удаляет распакованный `ModsLoader.asi` через несколько секунд; для анализа использовать `UnRAR p` (stdout) или обрабатывать сразу после распаковки.
