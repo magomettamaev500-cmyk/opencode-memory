@@ -304,3 +304,11 @@
   CryptoJS AES, словарный подбор пароля не дал результата. HUD сборки лежит в
   локальных TXD.
 
+## 2026-12-09 — аватарка Lastdance mods: улучшенный Anton
+
+- Переработан прошлый `C:\Users\rodio\lastdance-avatar\final-anton.html`; исходник `final-anton-improved.html`, оригиналы не перезаписаны.
+- Результат `Рабочий стол\аватарка\Lastdance-mods-avatar-final.png`, PNG 1080×1080; прежние `Lastdance-mods-avatar-{1080,640}.png` и `photo_2026-10-26_12-34-14.jpg` не тронуты.
+- Логотип `LASTDANCE` + `MODS`, Anton; `translate(4 -47)`, `scale(0.94)`, `rotate(-2.5 ...)`, печатный letterpress + смещённая тень; фон штукатура + зерно + halftone + виньетка.
+- Проверено попиксельно (чистый логотип vs чистый фон): центр (540,540), чернила внутри круга; контраст ~11:1; SHA256 `395402dd8547…`.
+- Edge render: `msedge --headless=new ... --screenshot`; `--dump-dom` — `--headless`, в PowerShell захватывать через pipeline, не assignment; раздельный `--user-data-dir`; локальный `node server.js` :8811.
+
