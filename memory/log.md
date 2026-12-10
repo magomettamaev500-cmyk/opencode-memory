@@ -312,3 +312,26 @@
 - Проверено попиксельно (чистый логотип vs чистый фон): центр (540,540), чернила внутри круга; контраст ~11:1; SHA256 `395402dd8547…`.
 - Edge render: `msedge --headless=new ... --screenshot`; `--dump-dom` — `--headless`, в PowerShell захватывать через pipeline, не assignment; раздельный `--user-data-dir`; локальный `node server.js` :8811.
 
+
+## 2026-12-10 - Lastdance HUD: шифрование PNG в .asi
+
+- В `lastdance_builder/core.py` добавлена per-build защита PNG: случайный
+  мастер-ключ, nonce, RC4, собственная base64-азбука, токены `@@LDA:...@@`.
+  Пользовательские `icons/logo/weapon/auth`, встроенный `konfigHud`, иконки
+  уведомлений и auth/dialog-фон больше не лежат в ASI как `data:image`.
+- Runtime расшифровывает картинки в Blob URL; для CSS auth/dialog — переменные
+  `--ld-auth-bg` / `--ld-dialog-bg` с data URI, чтобы не зависеть от Blob в CSS.
+  Есть fallback на data URI при ошибке `<img>`.
+- Финальный `output/hud.asi`: 5 583 360 байт, SHA256 `D21B52FE…`, установлен
+  в игру; старый 5 554 176 сохранён в backup. `HUD_PNG_Extractor` больше не
+  находит `icons/logo/weapon/auth`; в `other` только встроенные PNG спидометра
+  и диалогов.
+- Browser-мок: 20 Blob-изображений, 0 broken, HUD/спидометр/поворотник
+  работают, ошибок нет; builtin ↔ speedometr2 проверено.
+- `LastdanceBuilder.exe` пересобран (22 752 691 байт, SHA256 `9C8D5592…`),
+  CLI `--build` завершается с кодом 0. Дистрибутив обновлён из своих assets:
+  `hud.asi` 6 337 024 байт (SHA256 `00C7CAE4…`), exe, bats, README, assets;
+  build/output удалены.
+- В реальной игре ещё проверить: 1–2 минуты без краша, скины, `/logo 20 6`,
+  `/radar`, Blob/CSP в CEF, замену `hud.asi` лаунчером. Дамп памяти полностью
+  не защитить.

@@ -129,3 +129,44 @@
   `drvstore.dll`, `unknown` (`c0000005`, `c0000409`, `c00001a5`);
   `cohtml_default.log` содержал 204 одинаковых assertion
   `Can't use data-bind API when document is not yet created!`.
+
+## 2026-12-10: шифрование PNG и защита ассетов
+
+- В `core.py` добавлена per-build защита изображений: случайный 24-байтный
+  мастер-ключ, nonce на картинку, RC4-поток, собственная азбука base64,
+  токены `@@LDA:<id>@@` вместо `data:image`.
+- `assets/{icons,logo,weapon,auth}` шифруются; встроенные значения
+  `window.konfigHud`, иконки уведомлений и auth/dialog-фон тоже.
+- Runtime-загрузчик расшифровывает токены в память и отдаёт `<img>` через
+  `Blob`/`URL.createObjectURL`; для CSS auth/dialog используются переменные
+  `--ld-auth-bg` / `--ld-dialog-bg` с data URI (совместимость с CEF CSS).
+  Если Blob не сработал, есть error-fallback на data URI.
+- `original.js`: добавлен плейсхолдер `/* ------- PROTECTED_ASSETS ------- */`
+  после `window.keshResursovHud`; `core.py` подставляет загрузчик.
+- `protection=False` оставлен как диагностический режим без шифрования.
+- Итоговый корневой `output/hud.asi`: **5 583 360 байт**, SHA256
+  `D21B52FE2DBE7657EAC190ACADA2C4342499A7A62C6E208FAB05BE4C88508643`;
+  `build/hud.js` 4 487 864 байт. Установлен в игру вместо прежнего
+  5 554 176; бэкапы: `backup/hud.asi.before-protection.asi` и
+  `backup/hud.asi.game.before-protection.asi` (5 554 176).
+- `HUD_PNG_Extractor` на финальной ASI: категории `icons`, `logo`, `weapon`,
+  `auth` пусты; в `other` только 4 встроенных PNG (спидометр/диалоги) и SVG.
+- Browser-мок: 20 Blob-изображений, 0 broken, HUD/спидометр/поворотник/деньги/
+  HP/патроны работают, JS-ошибок нет; переключение builtin ↔ `speedometr2`
+  проверено.
+- `LastdanceBuilder.exe` пересобран: **22 752 691 байт**, SHA256
+  `9C8D55927E082663840F9B06CEC660E0BCCF8C65FC76FDA61DDC8A71ABE9B4F2`.
+  Добавлен `os._exit` для CLI (`--build/--selftest/--pack`), чтобы
+  PyInstaller-onefile не оставлял висящие процессы; `--build` проверен,
+  ExitCode 0.
+- Дистрибутив `C:\Users\rodio\OneDrive\Рабочий стол\подгруз` обновлён из
+  **своих** `assets` (они отличаются от корневых): `hud.asi` **6 337 024
+  байт**, SHA256 `00C7CAE4BE7869FFAE7D0D4A7F149D269B1B10FEF6348E5E330A0A08C90FFD8C`;
+  старый ASI 6 307 840 сохранён в
+  `backup/hud.asi.dist.before-protection.asi`. В дистрибутиве только exe,
+  `hud.asi`, `assets`, bat-файлы и README; `build/` и `output/` удалены.
+- README (корневой и `lastdance_builder/README.md`) обновлены: защита,
+  `hud.asi`, запрет раздавать `assets`, ограничения (дамп памяти).
+- Не проверено в реальной игре: 1–2 минуты без краша, скины, `/logo 20 6`,
+  `/radar`, поддержка Blob/CSP в CEF и поведение RADMIR Launcher (может
+  заменить `hud.asi`). Полностью защитить от дампа памяти нельзя.
