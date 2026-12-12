@@ -335,3 +335,37 @@
 - В реальной игре ещё проверить: 1–2 минуты без краша, скины, `/logo 20 6`,
   `/radar`, Blob/CSP в CEF, замену `hud.asi` лаунчером. Дамп памяти полностью
   не защитить.
+
+## 2026-12-12 — Lastdance: вкладка SA-MP HUD в сборщике
+
+- В `builder.py` добавлен `ttk.Notebook`: вкладка «Lastdance HUD» (прежняя
+  сборка) и «SA-MP HUD». У каждой свои имя `.asi`, уведомление, команда,
+  спидометр, чекбоксы и папки. Действия/лог общие, кнопка меняет подпись и
+  маршрут (`on_build` → `on_build_samp`).
+- SA-MP собирается из `assets/samp`: `icons`, `logo` (21 jpg), `weapon`,
+  `speedometer` (main/secondary SVG), `capture` (my/enemyies/timer),
+  `auth/auth.jpg`, `style.css`. CLI: `python builder.py --build-samp`.
+- По умолчанию SA-MP тоже собирает `hud.asi` (не второй `.asi`), чтобы в корне
+  игры оставался один HUD.
+- `core.py`: SVG в `IMAGE_EXTENSIONS`/MIME, `ASSET_MIME_CODES['image/svg+xml']='s'`;
+  `replace_capture_assets()` подменяет data URI в `captureold.txt` для
+  my/enemyies/timer; `assemble_js(samp=…, speedometer_dir=…, capture_dir=…,
+  style_path=…)` заполняет `konfigHud.speedometer`/`capture`, вставляет
+  `style.css` и `window.__LASTDANCE_SAMP__`.
+- `original.js`: `buildHtml()` → `buildSampHtml()` при `__LASTDANCE_SAMP__`,
+  отдельная CSS-секция `.OLD-RADMIR-hud.samp-hud`, `mountSampRadar()` вешает
+  `icons/radar` на `.OLD-HUD-radardisc`, `konfigHud` получил ключ `radar`.
+- `speedometers.js`: новый `speedometr4` (`.sp-samp`) на `konfigHud.speedometer.main`
+  /`.secondary`, пункт меню «SA-MP HUD» только при `__LASTDANCE_SAMP__`;
+  добавлен в очистку и проверку видимости.
+- `assets_dir()` во frozen-режиме теперь досыпает новые группы (например `samp`)
+  в существующую папку `assets` рядом с EXE, не трогая пользовательские файлы.
+- Сборки: `output/hud.asi` 5 599 744 байт SHA256 `5CA2D8C9DB28…`;
+  `output/hud_samp.asi` 2 747 392 байт. `LastdanceBuilder.exe` 23 210 452 байт
+  SHA256 `442FAF4F6DA6…`. `--selftest`, `--build`, `--build-samp` — код 0.
+- Дистрибутив `подгруз`: новый exe, `hud.asi`, `README.md`, `assets/samp`.
+  В игру скопировать не удалось: `hud.asi` занят запущенной игрой; нужен
+  `install_hud.bat` после закрытия игры.
+- Browser-превью SA-MP: лого, звёзды, деньги, оружие/патроны, HP/AP/FD,
+  табло capture с my/enemy/timer, радар-диск; спидометр `speedometr4` —
+  дуги main/secondary, скорость по центру. Ошибок в консоли нет.

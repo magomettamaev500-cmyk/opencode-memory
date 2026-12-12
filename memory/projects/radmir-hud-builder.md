@@ -170,3 +170,24 @@
 - Не проверено в реальной игре: 1–2 минуты без краша, скины, `/logo 20 6`,
   `/radar`, поддержка Blob/CSP в CEF и поведение RADMIR Launcher (может
   заменить `hud.asi`). Полностью защитить от дампа памяти нельзя.
+
+## 2026-12-12: вкладки Lastdance / SA-MP в одном сборщике
+
+- `builder.py` переделан на `ttk.Notebook`: «Lastdance HUD» (старые
+  icons/logo/weapon/auth) и «SA-MP HUD» (icons/logo/weapon/capture/speedometer/
+  auth + style.css). Общие: лог, действия, статус; кнопка сборки маршрутизирует
+  по активной вкладке.
+- SA-MP по умолчанию собирает тоже `hud.asi` (один HUD в корне игры), не
+  `hud_samp.asi`. CLI-диагностика: `--build-samp` → `output/hud_samp.asi`.
+- Gating через `window.__LASTDANCE_SAMP__`: `buildSampHtml()`, CSS-секция
+  `.OLD-RADMIR-hud.samp-hud`, `mountSampRadar()` (радар-диск из
+  `konfigHud.icons.radar`). Lastdance-разметка не переписывается.
+- Спидометр SA-MP — `speedometr4` (`.sp-samp`), main/secondary SVG из
+  `konfigHud.speedometer`; в меню только для SA-MP сборки.
+- `captureold.txt` включается для SA-MP; `core.replace_capture_assets()`
+  подменяет my/enemyies/timer на выбранные картинки (9 вхождений).
+- `assets_dir()` во frozen-режиме досыпает только отсутствующие группы из
+  `_MEIPASS/assets` (например `samp`), не перезаписывая пользовательские.
+- Дистрибутив: exe 23 210 452 байт SHA256 `442FAF4F…`, hud.asi 5 599 744
+  байт SHA256 `5CA2D8C9…`, `assets/samp`, README. Установка в игру не сделана:
+  файл был занят запущенной игрой.
