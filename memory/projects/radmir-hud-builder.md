@@ -234,3 +234,14 @@
   `install_hud.bat` при закрытой игре/лаунчере.
 - Мелочь: `Set-Content` в PowerShell добавляет BOM в `speedometers.js`;
   после правок байты чистить (BOM в середине ассемблированного JS ломает парс).
+
+- Важно: `bundle/original.js` и `bundle/speedometers.js` вшиваются в EXE
+  (`pyinstaller --add-data bundle;bundle`), поэтому после правок bundle
+  обязательно пересобирать `build_exe.bat`. GUI-сборка из исходников и EXE
+  дают разный результат, пока EXE не пересобран.
+- `LastdanceBuilder.exe` пересобран с новым SA-MP HUD: **29 150 690 байт**,
+  SHA256 `484A99FCF11CAE647850B7483E619D7B269AD6BCD1B00338E55E0DA9BB448C2A`,
+  лежит в корне проекта и в `подгруз\LastdanceBuilder.exe`.
+  Проверка: `LastdanceBuilder.exe --build-samp` из корня проекта пересобрал
+  `output/hud_samp.asi` (4 525 056 байт), в `build/hud_samp.js` есть
+  `samp-logo-name`, `sp-samp-main`, `samp-clock` — значит EXE несёт новый bundle.
