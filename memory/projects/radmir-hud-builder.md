@@ -245,3 +245,33 @@
   Проверка: `LastdanceBuilder.exe --build-samp` из корня проекта пересобрал
   `output/hud_samp.asi` (4 525 056 байт), в `build/hud_samp.js` есть
   `samp-logo-name`, `sp-samp-main`, `samp-clock` — значит EXE несёт новый bundle.
+
+## 2026-12-13 (продолжение): Lastdance HUD по референсу «asi подгруз» + фикс оружия
+
+- Референс-скрипт взят из `C:\Users\rodio\OneDrive\Рабочий стол\аси подгруз\HUDBUILDER\HUD BUILDER.exe`
+  (фрагмент `initializeMainHudSystem`, очищен в
+  `C:\Users\rodio\AppData\Local\Temp\opencode\ref_hud_clean.txt`).
+  В нём CSS-классы `.Old-Fixed-*`, но структура родов совпадает с нашими
+  `.OLD-RADMIR-*` (HudTop≈verh, Main≈osnova, Weapon≈oruzhie, Params≈pokaz*,
+  Ammo≈patroni, HudBottom≈niz).
+- Приведены к референсу значения в `bundle/original.js` (Maincss):
+  `.OLD-RADMIR-verh`: right 1.4vw, top 3.4vh;
+  `.OLD-RADMIR-logo > img`: 20.52vh x 6.2vh;
+  `.OLD-RADMIR-osnova`: margin-right 3.46vh;
+  `.OLD-RADMIR-oruzhie`: margin-left -0.93vh, margin-right 0.46vh (убран margin-top -2.8vh), display flex/justify-content flex-end;
+  `.OLD-RADMIR-oruzhie-fon`: right -1.4vh, top -1.6vh;
+  `.OLD-RADMIR-oruzhie-kart`: width 40vh, height 17.6vh (убраны position/right/top);
+  `.OLD-RADMIR-patrony`: bottom 5.6vh, right 6vh;
+  полосы: width 9.4vh; `.OLD-RADMIR-pokaz.health` margin-left 1.89vh;
+  `.OLD-RADMIR-pokaz.hunger` margin-left -0.25vh.
+- Фикс «оружие на HUD не прокручивает»: `weapon` исключён из dedupe
+  `_lastInfo` в `onInfoChange` (теперь каждый `weapon`-событие обрабатывается),
+  а `d.weaponEl.icon.src` выставляется только при реальном изменении
+  (проверка `getAttribute('src') !== cfg.weapon[t]`), чтобы не перезагружать
+  картинку каждый тик poll (100 мс).
+- Пересобрано: `python builder.py --build` → `output/hud.asi` (11 870 208 байт),
+  скопировано в `подгруз\hud.asi`.
+- `LastdanceBuilder.exe` пересобран (bundle вшивается): **29 151 670 байт**,
+  SHA256 `018EBAD10BF0BF0F1BECC93F08ED69FB9729F0F34341EE12F572CE9264A4E610`,
+  обновлён в корне проекта и в `подгруз\LastdanceBuilder.exe`.
+- Проверено: `node --check build/hud.js` без ошибок.

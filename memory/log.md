@@ -391,3 +391,17 @@
   exe продолжала собирать старый HUD: bundle вшивается в exe на этапе
   PyInstaller. Проверено `--build-samp`: в собранном JS новый стиль.
 
+## 2026-12-13 (прод.) — Lastdance HUD по референсу «asi подгруз» + фикс оружия
+
+- Lastdance HUD (вкладка «Lastdance HUD») приведён к CSS-раскладке из
+  HUD BUILDER.exe (капс `.Old-Fixed-*`): верх-право (HudTop), Main/osnova,
+  Weapon/патроны, полосы параметров. Изменены: verh right 1.4vw/top 3.4vh,
+  logo img 20.52x6.2vh, osnova margin-right 3.46vh, oruzhie/картины/патроны
+  (40vh x 17.6vh, patroni bottom 5.6vh right 6vh), полосы 9.4vh, health 1.89vh,
+  hunger -0.25vh.
+- Фикс оружия: `weapon` исключён из dedupe `_lastInfo` (иначе быстрые
+  переключения оружия отбрасывались), src иконки обновляется только при
+  изменении значения.
+- `output/hud.asi` (Lastdance) 11 870 208 байт; exe пересобран 29 151 670 байт,
+  SHA256 018EBAD1…, скопированы в `подгруз`.
+
