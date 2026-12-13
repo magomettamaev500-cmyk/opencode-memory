@@ -191,3 +191,46 @@
 - Дистрибутив: exe 23 210 452 байт SHA256 `442FAF4F…`, hud.asi 5 599 744
   байт SHA256 `5CA2D8C9…`, `assets/samp`, README. Установка в игру не сделана:
   файл был занят запущенной игрой.
+
+## 2026-12-13: SA-MP HUD переделан под референс RADMIR
+
+- Референс пользователя: `%TEMP%\opencode\uploads\8fce9905-...\image.png`
+  (1920x1080). Сохранённые замеры: `%TEMP%\opencode\ref_metrics.py`,
+  `ref_speedo_px.py`, `ref_colors2.py`, `ref_colors3.py`; кропы `crop_*.png`.
+- Верх-право: логотип текстом `RADMIR` + `02` (число обновляет `setServer`),
+  картинка `logo/*` скрыта `display:none !important`; подпись `RolePlay`
+  оранжевая `#e0834c`, заходит под надпись.
+- Кулак = `weapon/0.png` (SAMP weapon id 0), тёмная панель вокруг убрана:
+  иконка 12.1x11.7vh с drop-shadow, как в референсе.
+- Полосы 15.6x1.1vh, рамка 15.6x1.48vh: сверху оранжевая `#f98231` = armour,
+  снизу красная `#ae1e23` = health; иконки/цифры/кружки скрыты.
+- Деньги 4.55vh, цвет `#35652b`, чёрная обводка 8 направлений + экструзия;
+  `$` добавляет CSS `::before` (в `formatMoney` символа нет), точки остаются.
+- hunger/breath/freeze скрыты `!important` (элементы живы для апдейтера),
+  звёзды розыска видны только при wanted>0.
+- Часы `samp-clock` (GothamPro Black 2.4vh, `#d9d9d9`) в корне HUD:
+  left 10.9vh, width 27vh, bottom 2.9vh; тик раз в секунду `mountSampClock()`.
+  Док в `#app .hud-radmir-radar` убран — риск `overflow:hidden`.
+- Спидометр `.sp-samp` (speedometr4): панель 29.2x9.5vh (bg rgba(16,15,14,.6),
+  радиус .8vh, чёрное кольцо + серый блик) + два бокса 3.7vh (одометр ~flex,
+  иконки 11.6vh). Скорость BankGothic 4.4vh `#c9c9c9`, `padStart(3,'0')`.
+  Топливо/состояние — две полосы в ряд, значения внутри полос, штриховка
+  `repeating-linear-gradient` (зелёная/коричневая). 4 SVG-иконки
+  (lights/doors/rem/temp) получают `paramsEls` 0..3 и класс
+  `speedometr-knopka-vkl` от `setParam`.
+- Контракт апдейтера сохранён: `.OLD-RADMIR-dengi span`,
+  `.OLD-RADMIR-pokaz.health/.armour/.hunger/.breath` з `.OLD-RADMIR-zapoln`,
+  `.OLD-RADMIR-rozysk-ryad img` (6), `.OLD-RADMIR-oruzhie-kart`,
+  `.OLD-RADMIR-patrony span` (2), `.OLD-RADMIR-logo > img`,
+  `.OLD-RADMIR-bonus`, `.samp-logo-num`.
+- Превью без игры: `%TEMP%\opencode\gen_preview.py` — node извлекает
+  `buildSampHtml`/`buildHtml` из bundle, CSS из `rawHudCss` + `style.css` +
+  `captureold.txt` через `core.replace_capture_assets/embed_fonts`, пишет
+  `samp_preview.html`; скриншот в in-app браузере (1000x700), сравнение
+  пропорций с референсом (vh-метрики совпадают).
+- Сборка: `python builder.py --build-samp` → `output/hud_samp.asi`
+  (4 525 056 байт), скопировано в `output/hud.asi` и `подгруз/hud.asi`;
+  `node --check build/hud_samp.js` — OK. В игре не проверено: нужен
+  `install_hud.bat` при закрытой игре/лаунчере.
+- Мелочь: `Set-Content` в PowerShell добавляет BOM в `speedometers.js`;
+  после правок байты чистить (BOM в середине ассемблированного JS ломает парс).
