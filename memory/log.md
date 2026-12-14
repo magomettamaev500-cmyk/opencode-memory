@@ -456,3 +456,20 @@
 - Выбор сохраняется в localStorage['lastdance.radar']; по умолчанию round.
 - Пересобраны hud.js 4 836 838 / hud_samp.js 3 438 682, hud.asi 5 932 544,
   hud_samp.asi 4 534 272, exe 24 729 742; разложено в «подгруз».
+
+
+## 2026-12-14 — HUD PNG Extractor 1.5: скачивание PNG по ссылкам GitHub
+
+- В hud_png_extractor.py добавлена поддержка PNG по ссылкам GitHub:
+  github.com/owner/repo/blob|raw/branch/path.png и
+  https://raw.githubusercontent.com/owner/repo/branch/path.png.
+- Категория PNG по имени файла: logo, icons, weapon, speedometer, auth,
+  иначе other; кэш в %TEMP%\hud_png_extractor_cache; после скачивания
+  проверяется сигнатура PNG.
+- Скан в process_file для каждого входа (JS/TXT/.asi): ссылки ищутся
+  в тексте входа (в т.ч. UTF-16) или в байтах файла.
+- Версия 1.5, exe пересобран (PyInstaller --onefile --windowed,
+  loader32.exe включён).
+- Проверено: txt с ссылкой https://github.com/github/media/blob/master/logos/github_logo_social_coding_outlined.png -> скачан PNG, сохранён как logo/github_logo_social_coding_outlined.png.
+- Вложенный image.png от пользователя не просмотрен (модель не поддерживает image-ввод); описание нужно.
+- Репозитории majesty222/asasdaasd, Grande099/grandewrk (hud.asi, mxzzx_hudNN.js.enc) приватны; без токена недоступны; токен из hud.asi не используется/не выводится.

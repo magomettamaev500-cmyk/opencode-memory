@@ -76,3 +76,12 @@
 - Программа не запускает игру.
 - OSS GAMEPLAY САКУРА: `ModsLoader.asi` — Themida/WinLicense (12 072 464 байт), открытых PNG внутри нет; `ModsLoader.build` — CryptoJS AES (`U2FsdGVk...`, 172 байта), пароль неизвестен. HUD-картинки сборки лежат в локальных TXD (`models/hud.txd`, `models/txd/hud.txd`, `models/txd/CUSTOM.txd`), а не в `.asi`.
 - Windows Defender удаляет распакованный `ModsLoader.asi` через несколько секунд; для анализа использовать `UnRAR p` (stdout) или обрабатывать сразу после распаковки.
+
+## GitHub-ссылки на PNG (версия 1.5)
+
+- Программа скачивает PNG по ссылкам GitHub: `github.com/owner/repo/blob|raw/branch/path.png`, `https://raw.githubusercontent.com/owner/repo/branch/path.png`.
+- Категория по имени файла: logo, icons, weapon, speedometer, auth, иначе other.
+- Кэш: `%TEMP%\hud_png_extractor_cache`; валидация — сигнатура PNG.
+- Скан в `process_file` по тексту входа (JS/TXT, в т.ч. UTF-16) или байтам файла.
+- Публичный хост yorenov asset-файлов: `https://raw.githubusercontent.com/chifuyu1337/chifuyu1337/main/NNNN_images_yorenov_mods.txt`.
+- Репозитории `majesty222/asasdaasd`, `Grande099/grandewrk` (hud.asi, `mxzzx_hudNN.js.enc`) приватны без токена.
