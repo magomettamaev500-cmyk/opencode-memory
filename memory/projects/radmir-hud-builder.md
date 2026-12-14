@@ -343,3 +343,34 @@
 - Установка в клиент не сделана: `gta_sa.exe` был запущен, в
   `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\hud.asi` лежала сборка
   5 929 984 (14.12 11:33).
+
+### 2026-12-14 (прод.): «сжимает значки зелёной зоны»
+
+- Симптом: баннер «Безопасная зона / Вы находитесь в безопасной зоне» — слева
+  раздавленный в узкую полоску значок, текст дублируется.
+- Причина: `.OLD-RADMIR-green-zone__image` в bundle задавал жёстко
+  `width:3.6vh; height:4.5vh` (пропорции 0.8), а в сборку идёт
+  `! основной подгруз\assets\icons\zone.png` = **301x52** (готовый баннер,
+  5.79:1) — картинку плющило по горизонтали ~7x. HTML-текст в разметке
+  дублировал то, что уже нарисовано на баннере.
+- В эталоне (`эпелепсия сурс\icons\zone.png`, HUDBUILDER `icons\zone.png`) лежит
+  маленький щит 43x55 / 35x45 — под него CSS 3.6x4.5vh и был рассчитан.
+- Фикс: `width:auto; height:4.5vh` + модуль `initGreenZoneFitModule`:
+  по `naturalWidth/naturalHeight` ставит класс `__image_banner` при ratio>2.5,
+  а CSS `.OLD-RADMIR-green-zone__image_banner + .OLD-RADMIR-green-zone__text`
+  прячет HTML-дубль. Скан вызывается из `bossHud.Hud.mount()`
+  (`window.__ldFitGreenZone`) + fallback `podozdat` (10 c) + `load`-событие;
+  HUD монтируется после логина, одного podozdat мало.
+- Заодно удалён мёртвый custom safe-zone модуль (был с 04.12): он каждую
+  секунду перезаписывал `innerHTML` штатного бейджа радара
+  `.hud-radmir-radar__safe-zone` и оставлял пустую плашку, плюс подмешивал
+  `padding/left/transform` к официальному бейджу. `window.forceSafeZoneUpdate`
+  остался no-op. Официальный бейдж (`Hud.js`: `IconSafeZone` + «Вы в
+  безопасности») теперь рисуется клиентом как есть.
+- Замечено, но не тронуто (нужно решение пользователя): логотип сервера
+  `logo/*.png` = 405x165 (2.45), а бокс `.OLD-RADMIR-logo > img` =
+  20.52x6.2vh (3.31) — растянут по горизонтали ~35%.
+- Сборки: `build/hud.js` 4 836 834, `build/hud_samp.js` 3 438 678,
+  `output/hud.asi` 5 932 544 (SHA256 40547965...), `output/hud_samp.asi`
+  4 534 272, exe 24 727 357; разложено в `подгруз`.
+  В установленном клиенте оставалась сборка 5 933 056 (14.12 17:38).
