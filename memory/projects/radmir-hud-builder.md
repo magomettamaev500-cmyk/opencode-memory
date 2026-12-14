@@ -275,3 +275,71 @@
   SHA256 `018EBAD10BF0BF0F1BECC93F08ED69FB9729F0F34341EE12F572CE9264A4E610`,
   обновлён в корне проекта и в `подгруз\LastdanceBuilder.exe`.
 - Проверено: `node --check build/hud.js` без ошибок.
+
+## 2026-12-13 (продолжение): Lastdance HUD по референсу «asi подгруз» + фикс оружия
+
+- Референс-скрипт взят из `C:\Users\rodio\OneDrive\Рабочий стол\аси подгруз\HUDBUILDER\HUD BUILDER.exe`
+  (фрагмент `initializeMainHudSystem`, очищен в
+  `C:\Users\rodio\AppData\Local\Temp\opencode\ref_hud_clean.txt`).
+  В нём CSS-классы `.Old-Fixed-*`, но структура родов совпадает с нашими
+  `.OLD-RADMIR-*` (HudTop≈verh, Main≈osnova, Weapon≈oruzhie, Params≈pokaz*,
+  Ammo≈patroni, HudBottom≈niz).
+- Приведены к референсу значения в `bundle/original.js` (Maincss):
+  `.OLD-RADMIR-verh`: right 1.4vw, top 3.4vh;
+  `.OLD-RADMIR-logo > img`: 20.52vh x 6.2vh;
+  `.OLD-RADMIR-osnova`: margin-right 3.46vh;
+  `.OLD-RADMIR-oruzhie`: margin-left -0.93vh, margin-right 0.46vh (убран margin-top -2.8vh), display flex/justify-content flex-end;
+  `.OLD-RADMIR-oruzhie-fon`: right -1.4vh, top -1.6vh;
+  `.OLD-RADMIR-oruzhie-kart`: width 40vh, height 17.6vh (убраны position/right/top);
+  `.OLD-RADMIR-patrony`: bottom 5.6vh, right 6vh;
+  полосы: width 9.4vh; `.OLD-RADMIR-pokaz.health` margin-left 1.89vh;
+  `.OLD-RADMIR-pokaz.hunger` margin-left -0.25vh.
+- Фикс «оружие на HUD не прокручивает»: `weapon` исключён из dedupe
+  `_lastInfo` в `onInfoChange` (теперь каждый `weapon`-событие обрабатывается),
+  а `d.weaponEl.icon.src` выставляется только при реальном изменении
+  (проверка `getAttribute('src') !== cfg.weapon[t]`), чтобы не перезагружать
+  картинку каждый тик poll (100 мс).
+- Пересобрано: `python builder.py --build` → `output/hud.asi` (11 870 208 байт),
+  скопировано в `подгруз\hud.asi`.
+- `LastdanceBuilder.exe` пересобран (bundle вшивается): **29 151 670 байт**,
+  SHA256 `018EBAD10BF0BF0F1BECC93F08ED69FB9729F0F34341EE12F572CE9264A4E610`,
+  обновлён в корне проекта и в `подгруз\LastdanceBuilder.exe`.
+- Проверено: `node --check build/hud.js` без ошибок.
+
+## 2026-12-14: радар — почему пропадал свой маяк/маркер и как починено
+
+- Как рисует клиент: Vue-компонент `HudMap` (scope `data-v-5cdce880`) в
+  `uiresources\assets\Hud.js`; структура `.hud-hassle-map` (inline 21x24vh) →
+  `.map-mask` (тайлы 256px, карта 6144px) → `.markers-container` (маркеры,
+  `.marker-checkpoint`) → `.player-icon` (`/images/gps/player_arrow.png`).
+  Позиции маркеров/чекпоинтов клиент считает сам, поэтому любая правка размеров
+  контейнера радара их смещает и обрезает.
+- Что ломало (обе правки — наследие SA-MP-этапа, но были активны глобально):
+  1. статика `#app .hud-radmir-radar__map { 26.3x16.9vh; overflow:hidden;
+     border-radius:100% }` и `#app .hud-hassle-map { 32x32vh !important }` —
+     карта 32vh клипалась окном ~21.9x20.9, дальние маркеры и свой «маяк»
+     уезжали/пропадали;
+  2. `initRadarModule()` вызывал `applyRadar()` на старте (`currentType='square'`)
+     и подменял размеры `__map` на 21.9x20.9 поверх статики.
+- Решение: вся геометрия радара теперь под `html.lastdance-samp`; класс ставится
+  в bundle сразу после `window.__LASTDANCE_SAMP__`. Модуль `/radar` и его пункт
+  в `/lastdance` живут только в SA-MP сборке (`if (!window.__LASTDANCE_SAMP__)
+  return;`). В Lastdance радар полностью штатный.
+- Убрано нерабочее `.hud-hassle-map .map-mask { display:none }`: оно всё равно
+  проигрывало по специфичности правилу клиента
+  `.hud-hassle-map .map-mask[data-v-5cdce880]`.
+- Эталон клиента (Hud.css): `.hud-radmir-radar` 25.93vh, left 6.58vh,
+  bottom 4.68vh; `__radar` 21.3vh; `__map` без размеров; маркеры и
+  `.player-icon` — z-index 99.
+- Микро-оптимизации против лагов: poll `interface('Hud')` при скрытом HUD —
+  раз в ~500 мс вместо 100 мс; убран `setInterval` из `/set_hud`, который 20 с
+  переписывал `<style>` каждую секунду (полный style recalc).
+- Оружие: `src` иконки = `cfg.weapon[t]`, если пусто — `/images/hud/<id>.png`
+  (штатные иконки клиента), чтобы слот не залипал на прошлом оружии.
+- Сборки: `build/hud.js` 4 837 751 (Lastdance), `build/hud_samp.js` 3 439 595;
+  `output/hud.asi` 5 933 056, `output/hud_samp.asi` 4 535 296; `node --check` ок.
+  `LastdanceBuilder.exe` 24 728 663; `подгруз`: hud.asi 14.12 17:38,
+  exe 14.12 17:39.
+- Установка в клиент не сделана: `gta_sa.exe` был запущен, в
+  `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP\hud.asi` лежала сборка
+  5 929 984 (14.12 11:33).
