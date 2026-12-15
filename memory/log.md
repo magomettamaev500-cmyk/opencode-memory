@@ -473,3 +473,25 @@
 - Проверено: txt с ссылкой https://github.com/github/media/blob/master/logos/github_logo_social_coding_outlined.png -> скачан PNG, сохранён как logo/github_logo_social_coding_outlined.png.
 - Вложенный image.png от пользователя не просмотрен (модель не поддерживает image-ввод); описание нужно.
 - Репозитории majesty222/asasdaasd, Grande099/grandewrk (hud.asi, mxzzx_hudNN.js.enc) приватны; без токена недоступны; токен из hud.asi не используется/не выводится.
+
+
+## 2026-12-15 — откат HUD к версии после /set_hud
+
+- Пользователь попросил вернуть подгруз к состоянию сразу после фикса
+  /set_hud, без поздних правок радара/логотипа/оружия.
+- За базу взят bundle на 14.12 ~17:58 (зона пофикшена, /set_hud готов), из него
+  вырезаны: safe-версия /radar (border-radius маски + transform: scale,
+  localStorage lastdance.radar), samp-скоуп CSS радара. Вместо них — исходный
+  модуль /radar (square по умолчанию, обводка #F000, Квадратный/Круглый/
+  Прямоугольный/Овальный/Цвет) и исходный глобальный CSS радара (26.3x16.9vh,
+  .map-mask border:none, .hud-radmir-radar left 7.3vh/bottom 4.03vh).
+- Не вошли в сборку: object-fit: contain у логотипа, fallbackId для иконки
+  оружия. Осталось: initSetHudModule, initGreenZoneFitModule/__ldFitGreenZone,
+  hiddenTick, без custom safe-zone.
+- Ловушка: recovered/current bundle нельзя брать целиком — в них радар уже
+  переработан; правки радара лежат двумя регионами (CSS-блок и
+  initRadarModule), их и надо менять.
+- Сборка: hud.js 4 835 158, hud_samp.js 3 437 002; hud.asi 5 930 496,
+  hud_samp.asi 4 532 224; LastdanceBuilder.exe 24 728 624. Разложено в
+  `подгруз`. Установка в клиент — за пользователем (нужен закрытый
+  gta_sa.exe и админ).

@@ -413,3 +413,15 @@
 - Доп. фиксы в том же проходе: логотипу `object-fit: contain` (405x165 в боксе
   20.52x6.2vh растягивался); иконка оружия при weaponId<=0 берёт fallback
   `/images/hud/0.png`, чтобы не залипал прошлый ствол.
+
+### 2026-12-15 (итог): радар — исходный модуль
+
+- Рабочая сборка снова на исходном /radar: currentType='square',
+  
+adarColor='#F000', геометрия через #app .hud-radmir-radar__map
+  (21.9x20.9 / 22x22 / 26.3x16.9 / овал + .hud-hassle-map 32vh),
+  base CSS радара глобальный (не samp-скоуп).
+- Отменены: safe-реализация (маска+scale), localStorage lastdance.radar,
+  object-fit: contain у логотипа, fallbackId иконки оружия.
+- Держим в сборке: /set_hud (new/old), фикс зелёной зоны (width:auto +
+  __image_banner), hiddenTick.
