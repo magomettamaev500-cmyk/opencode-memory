@@ -425,3 +425,5 @@ adarColor='#F000', геометрия через #app .hud-radmir-radar__map
   object-fit: contain у логотипа, fallbackId иконки оружия.
 - Держим в сборке: /set_hud (new/old), фикс зелёной зоны (width:auto +
   __image_banner), hiddenTick.
+
+- 2026-12-17: фикс прокрутки оружия (dedupe + $watch hud.info.weapon + пул img-слоёв с lazy preload), фикс смены шрифта чата при `/mn` (убран body font override из speedometer styles, добавлен lastdance-chat-font lock), `/set_hud` вид 1 позиция `right:0.85vw; top:4.85vh` по референсу 13.12, дефолт радара — тонкая чёрная обводка `0.15vh solid #000000` (цвет из меню = 0.60vh). Сборка CR+SAMP+EXE, дист обновлён в `подгруз`.

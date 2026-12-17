@@ -495,3 +495,11 @@
   hud_samp.asi 4 532 224; LastdanceBuilder.exe 24 728 624. Разложено в
   `подгруз`. Установка в клиент — за пользователем (нужен закрытый
   gta_sa.exe и админ).
+
+## 2026-12-17 — фикс оружия/чата/позиции HUD v1/обводки радара
+
+- Баг 1 (оружие): `bossHud.onInfoChange` теперь дедупает `weapon`; `hookInterface` добавляет `$watch` на `hud.info.weapon` (immediate+sync, с fallback на poll 100 мс). Иконка оружия переключается через пул `<img>`-слоёв в `.OLD-RADMIR-oruzhie` (базовый слой = исходный img, остальные создаются по требованию + фоновая подгрузка батчами), вместо перезаписи одного `src` data URI; для неизвестного id fallback `/images/hud/<id>.png`. `syncWeaponLayers()` вызывается при `createHud()`.
+- Баг 2 (`/mn` менял шрифт чата): убран глобальный `body { font-family: var(--font-famaly-all); }` из `speedometer.setStyles()` (оставлен `:root --font-famaly-all`); в `bossHud.setStyles()` добавлен постоянный `<style id="lastdance-chat-font">` с `font-family: "Hassle Open Sans", var(--fallback-font), sans-serif !important` для `#app .radmir-chat/.chat` и потомков/инпута.
+- Баг 3 (позиция HUD вид 1): `STYLES.new` и CSS `.OLD-RADMIR-verh` сдвинуты на `right: 0.85vw; top: 4.85vh` (подогнано по референсу `radmir-2026-12-13-13_03-23.jpg`, якорь по блоку статов/₽).
+- Добавление: default обводка радара в `initRadarModule` — `#000000`, толщина `0.15vh`; выбор цвета в `/radar` ставит `0.60vh` как раньше, очистка отключает обводку.
+- Сборка: `builder.py --build` (hud.asi 5 936 128) и `--build-samp` (hud_samp.asi 4 538 368), `build_exe.bat` OK (dist LastdanceBuilder.exe 24 729 867). Скопировано в `C:\Users\rodio\OneDrive\Рабочий стол\подгруз`; root `LastdanceBuilder.exe` в исходной папке не перезаписан (файл занят процессом).
