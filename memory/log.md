@@ -503,3 +503,9 @@
 - Баг 3 (позиция HUD вид 1): `STYLES.new` и CSS `.OLD-RADMIR-verh` сдвинуты на `right: 0.85vw; top: 4.85vh` (подогнано по референсу `radmir-2026-12-13-13_03-23.jpg`, якорь по блоку статов/₽).
 - Добавление: default обводка радара в `initRadarModule` — `#000000`, толщина `0.15vh`; выбор цвета в `/radar` ставит `0.60vh` как раньше, очистка отключает обводку.
 - Сборка: `builder.py --build` (hud.asi 5 936 128) и `--build-samp` (hud_samp.asi 4 538 368), `build_exe.bat` OK (dist LastdanceBuilder.exe 24 729 867). Скопировано в `C:\Users\rodio\OneDrive\Рабочий стол\подгруз`; root `LastdanceBuilder.exe` в исходной папке не перезаписан (файл занят процессом).
+
+## 2026-12-17 — HUD pos1 по референсу + обводка радара снаружи
+
+- `/set_hud` стиль 1 (new): выставлен `right:0.85vw; top:4.9vh` (якорь по референс-скрину radmir-2026-12-13-13_03-23.jpg: cash/health/armour/hunger совпадают по смещению ~+11px/+16px от 1.4/3.4). В HUDBUILDER.exe строка 1.4/3.4 относится к другому шаблону (Old-Fixed-*), не к OLD-RADMIR.
+- Обводка радара: заменена с `inset box-shadow` на внешнюю `box-shadow: 0 0 0 0.15vh #000` (inset уходила под тайлы карты). Дефолт чёрный тонкий, цвет из `/radar` = 0.60vh.
+- Пересборка CR+SAMP+EXE, обновлён `подгруз`.
