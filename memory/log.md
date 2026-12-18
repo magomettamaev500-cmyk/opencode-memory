@@ -521,3 +521,12 @@
 - Фикс: `.OLD-RADMIR-verh top:3.95vh`, `.OLD-RADMIR-logo margin-bottom:4.3vh`, `.OLD-RADMIR-logo > img width:27.5vh; height:5.85vh; margin-right:-4.35vh`; в initLogoModule defaults logoWidth=27.5, logoHeight=5.85 (его !important style перебивал CSS). STYLES.new.top='3.95vh'.
 - Проверка preview 1920x1080: лого white 1664..1860 x 47..98 (реф 1658..1860 x 47..97); статы 1:1 (cash 1545/160.8, heart 1506/200.5, etc, osnova top 157.2).
 - Пересборка CR+SAMP+EXE (hud.asi 10:11:10, hud_samp 10:11:31, LastdanceBuilder 10:11:42), скопировано в подгруз.
+
+
+## 2026-12-18 (3) — откат растяжки лого (pos1), проверка «лимита 180 FPS»
+
+- Жалоба: лого «juuitsu» растянуто (бокс 27.5x5.85vh = 4.70 при нативном 405:165 = 2.45), HUD выглядит ужасно; + «зачем сделал лимит 180 фпс».
+- Откат: `.OLD-RADMIR-verh` right 0.85vw / top 4.05vh; `.OLD-RADMIR-logo` margin-bottom 1.69vh; `.OLD-RADMIR-logo > img` width 20.52vh / height 8.36vh (нативный аспект) / margin-right 0.50vh; `initLogoModule` defaults 20.52/8.36; `STYLES.new.top` 4.05vh. Сумма top+height+margin-bottom = 14.10vh как раньше → статы 1:1 не сдвинулись.
+- Превью 1920x1080: лого (включая тень/цветок) x1680..1859 y47..131 (реф белое 1656..1861 y47..97: правый край и верх совпадают, ширина/высота отличаются из-за другой нативной пропорции арта); статы без изменений (cash 1545/160.8 и т.д.).
+- Пересборка: hud.asi 10:34:48 (5 936 640), hud_samp.asi 10:34:51 (4 538 368), LastdanceBuilder.exe 10:35:10 (24 729 236); скопировано в `подгруз`.
+- «Лимит 180 FPS» в коде HUD не найден: в `original.js` нет fps/framerate/requestAnimationFrame, в `hud.asi` только x86-строки `shufps/vscalefps`; diff runtime hud_860→hud_9152 (00:03→10:11) — только лого/top. На скрине пользователя 10:16 в оверлее телеметрии «кадров/с 190 178 (1%Н)» — это ModernCore (сторонний `ModernCore(tg @softik_inquisitor).asi`); `moderncore.ini` MaxFps=300, лог: Render 270→0→300/420 FPS. Сказать пользователю: лимита от нас нет; если нужен без лимита — `/mc fps 0` или F12-меню ModernCore, либо NVIDIA Max Frame Rate.

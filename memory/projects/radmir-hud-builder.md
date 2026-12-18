@@ -430,3 +430,4 @@ adarColor='#F000', геометрия через #app .hud-radmir-radar__map
 
 - 2026-12-17 (2): pos1 HUD = `right:0.85vw; top:4.9vh` по референсу (HUDBUILDER 1.4/3.4 был от Old-Fixed шаблона); обводка радара внешняя `box-shadow` (не inset).
 - 2026-12-18: pos1 HUD: `top:3.95vh`, `.OLD-RADMIR-logo margin-bottom:4.3vh`, лого img `27.5vh x 5.85vh; margin-right:-4.35vh` (из-за прозрачных полей в logo/*.png; initLogoModule defaults 27.5/5.85). Проверено preview: лого 1664..1860 y47..98 (реф 1658..1860 y47..97), статы совпадают. Тонкая чёрная обводка радара — внешний `box-shadow` 0.15vh.
+- 2026-12-18 (2): откат растяжки лого: `.OLD-RADMIR-verh top:4.05vh`, `.OLD-RADMIR-logo margin-bottom:1.69vh`, лого img `20.52vh x 8.36vh` (нативный аспект 405:165) `margin-right:0.50vh`, defaults initLogoModule 20.52/8.36. Лого x1680..1859 y47..131, статы 1:1 с референсом. Лимита FPS в HUD нет (180 на скрине — телеметрия ModernCore, MaxFps=300 в ini).
