@@ -14,3 +14,9 @@
 - Плейсхолдеры RESOURCES заменяются на JSON объект ресурсов (иконки, лого, оружие)
 - Исходники подгруз (source, сборки\подгроуз\Создание) не изменены
 - Синхронизация с GitHub не прошла (нет сети), коммит локальный
+
+## 2026-12-18 — исправление позиций иконок HUD (style 1) + восстановлен safe-zone
+
+- bundle/original.js приведён к правилам .Old-Fixed-* из hud_image_0000.js: у иконок статов (.OLD-RADMIR-ikonka) margin-right:0.7vh, margin-top:-0.2vh, размеры health 1.4x1.2 / armour 1.4x1.4 / hunger 0.9x1.1 / breath 1.7x1.7; .OLD-RADMIR-clip margin-right:0.8vh; weapon icon 40vhx17.6vh; weapon back fon right:-1.4vh top:-1.6vh; patrony bottom:5.6vh right:6vh gap:3.4vh; circle margin-top:-0.25vh; breath pokaz display:none; oruzhie display:flex justify-content:flex-end; wanted (.OLD-RADMIR-rozysk) margin-right:6vh margin-top:-1.6vh translateY(60%)
+- Safe zone: восстановлен кастомный safe-zone из бэкапа mods.js (иконка https://i.postimg.cc/T3nkT8sB/zone2.png, текст ' '); default cfg.icons.zone = https://i.postimg.cc/T3nkT8sB/zone2.png; текст «Безопасная зона» убран из green-zone разметки (только image)
+- Сборка: builder.py --build, --build-samp, pyinstaller (аналог build_exe.bat) — артефакты (hud.asi, hud_samp.asi, LastdanceBuilder.exe) скопированы в C:\Users\rodio\OneDrive\Рабочий стол\подгруз
