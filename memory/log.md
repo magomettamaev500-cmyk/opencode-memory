@@ -514,3 +514,10 @@
 
 - Для 1:1 по референсу (radmir-2026-12-13-13_03-23.jpg) недостаточно было двигать только `.OLD-RADMIR-verh`: при top=4.9vh статы совпадали, но лого уезжало вниз (другой ассет/внутренний отступ). Фикс: `.OLD-RADMIR-verh top: 3.0vh` + `.OLD-RADMIR-logo margin-bottom: 4.9vh` (STYLES.new top тоже 3.0vh). Итог на 1920x1080: logo top ~32.4px (ref ~32), cash 160.8 (ref 160), health/armour/hunger совпадают.
 - Пересобрано CR+SAMP+EXE, обновлён `подгруз`.
+
+## 2026-12-18 (2) — HUD pos1 1:1 с референсом: лого-ассет выровнен
+
+- Причина «лого не так стоит»: у assets/logo/*.png (juuitsu 405x165) прозрачный/смещённый контент (белые пиксели ~x13..280 из 405), поэтому в боксе 20vh лого визуально было ~145px шириной и заканчивалось на ~1816 (у референса 1658..1860, y47..97).
+- Фикс: `.OLD-RADMIR-verh top:3.95vh`, `.OLD-RADMIR-logo margin-bottom:4.3vh`, `.OLD-RADMIR-logo > img width:27.5vh; height:5.85vh; margin-right:-4.35vh`; в initLogoModule defaults logoWidth=27.5, logoHeight=5.85 (его !important style перебивал CSS). STYLES.new.top='3.95vh'.
+- Проверка preview 1920x1080: лого white 1664..1860 x 47..98 (реф 1658..1860 x 47..97); статы 1:1 (cash 1545/160.8, heart 1506/200.5, etc, osnova top 157.2).
+- Пересборка CR+SAMP+EXE (hud.asi 10:11:10, hud_samp 10:11:31, LastdanceBuilder 10:11:42), скопировано в подгруз.
