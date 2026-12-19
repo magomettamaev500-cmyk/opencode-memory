@@ -37,3 +37,8 @@
 
 - В C:\Users\rodio\OneDrive\Рабочий стол\123123: README.md, api_trace.py (копия), cheat.dll (заглушка: экспорт CheatInit), injector.exe (32-бит, загружает DLL в gta_sa.exe через CreateRemoteThread+LoadLibraryA).
 - cheat.dll — заглушка: реальный клей из .upx2 ещё не извлечён.
+
+## 2026-12-19 — статическая сборка артефактов
+
+- cheat.dll и injector.exe в 123123 собраны с MinGW -static: без libgcc_s_dw2-1.dll (убрана системная ошибка).
+- Зависимости: KERNEL32.dll и UCRT (есть в Windows 10+).
