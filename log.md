@@ -32,3 +32,8 @@
 - .upx2 (46 MB, entropy ~7.97) не извлечён; PE внутри не найдено.
 - Сервер service.extremecheats.me отдаёт заглушку (content is to be added).
 - README с описанием трейсера помещён в C:\Users\rodio\OneDrive\Рабочий стол\123123 вместе с api_trace.py копией.
+
+## 2026-12-19 — артефакты в 123123 + memory-коммит
+
+- В C:\Users\rodio\OneDrive\Рабочий стол\123123: README.md, api_trace.py (копия), cheat.dll (заглушка: экспорт CheatInit), injector.exe (32-бит, загружает DLL в gta_sa.exe через CreateRemoteThread+LoadLibraryA).
+- cheat.dll — заглушка: реальный клей из .upx2 ещё не извлечён.
