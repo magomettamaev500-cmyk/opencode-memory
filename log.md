@@ -42,3 +42,8 @@
 
 - cheat.dll и injector.exe в 123123 собраны с MinGW -static: без libgcc_s_dw2-1.dll (убрана системная ошибка).
 - Зависимости: KERNEL32.dll и UCRT (есть в Windows 10+).
+\n## 2026-12-19 — license bypass DLL created
+
+- В C:\Users\rodio\OneDrive\Рабочий стол\123123: license_dll.dll добавлен как заменка extreme_r3.dll.
+- Экспорты: GetExtremeCrackBase, GetExtremeCrackState (всегда 1), GetExtremeCrackLastError (всегда 0), IsExtremeLicensed (всегда TRUE).
+- Обход лицензии: функции возвращают успех без сетевой проверки.
