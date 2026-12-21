@@ -545,3 +545,10 @@
 - Причина: в `bundle/original.js` не скрывался официальный `.hud-radmir-radar__safe-zone` (дефолтный значок Radmir), а кастомный `.OLD-RADMIR-green-zone` показывался только по хуку `showGreenZoneTab`/`hideGreenZoneTab` (в loader-режиме хуки интерфейса не ставились).
 - Исправление в `bundle/original.js`: CSS скрывает `.hud-radmir-radar__safe-zone` (+ `__bg/__icon/__text`), а `initGreenZoneFitModule` синхронизирует показ `.OLD-RADMIR-green-zone` по `showGreenZoneTab/hideGreenZoneTab`, `hud.radar.greenZone`/`fishingZone` и наличию `.hud-radmir-radar__safe-zone` (лёгкий poll 250 мс, без MutationObserver).
 - Сборка/деплой: `C:\Users\rodio\OneDrive\Рабочий стол\сборки\подгроуз\Создание\! основной подгруз\lastdance_builder\bundle\original.js` → `hud.asi`, `hud_samp.asi`, `LastdanceBuilder.exe` → `C:\Users\rodio\OneDrive\Рабочий стол\подгруз`.
+
+
+## 2026-12-21 — HUD: зелёная зона не показывалась (фикс детекта)
+
+- Вторая причина невидимой зелёной зоны: `bossHud.Hud.init()` в конце вызывает `hud.hideGreenZoneTab()`, а в новом Hassle UI (`uiresources/assets/index.js`) `window.interface("Hud")` до монтирования возвращает Proxy, у которого любой `.info` — функция (truthy), поэтому `podozdat` срабатывал раньше реального `Hud`, вешал хуки на Proxy и ставил в очередь `hideGreenZoneTab` (сбрасывал `radar.greenZone=false` при монтировании).
+- Фикс в `bundle/original.js`: добавлен `getRealHudInterface()` (через `window.getInterface("Hud")` / проверку `typeof hud.info === "object"`, Proxy отбрасывается); `init()` ждёт реальный `Hud` (maxAttempts 1200) и больше не вызывает `hideGreenZoneTab()` при старте; `initGreenZoneFitModule` считает `hud.radar.greenZone/fishingZone` авторитетными для нового UI, переносит `.OLD-RADMIR-green-zone` в `document.body` и задаёт `position:fixed; z-index:2147483646 !important`; `onInfoChange` для зелёной зоны делегирует в `__ldSetGreenZoneState` без сброса inline-display.
+- Особенность клиента: в `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP` на момент проверки не было `hud.asi`; установка — через `install_hud.bat` из `C:\Users\rodio\OneDrive\Рабочий стол\подгруз` (нужны права администратора, игра закрыта).
