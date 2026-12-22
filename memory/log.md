@@ -552,3 +552,16 @@
 - Вторая причина невидимой зелёной зоны: `bossHud.Hud.init()` в конце вызывает `hud.hideGreenZoneTab()`, а в новом Hassle UI (`uiresources/assets/index.js`) `window.interface("Hud")` до монтирования возвращает Proxy, у которого любой `.info` — функция (truthy), поэтому `podozdat` срабатывал раньше реального `Hud`, вешал хуки на Proxy и ставил в очередь `hideGreenZoneTab` (сбрасывал `radar.greenZone=false` при монтировании).
 - Фикс в `bundle/original.js`: добавлен `getRealHudInterface()` (через `window.getInterface("Hud")` / проверку `typeof hud.info === "object"`, Proxy отбрасывается); `init()` ждёт реальный `Hud` (maxAttempts 1200) и больше не вызывает `hideGreenZoneTab()` при старте; `initGreenZoneFitModule` считает `hud.radar.greenZone/fishingZone` авторитетными для нового UI, переносит `.OLD-RADMIR-green-zone` в `document.body` и задаёт `position:fixed; z-index:2147483646 !important`; `onInfoChange` для зелёной зоны делегирует в `__ldSetGreenZoneState` без сброса inline-display.
 - Особенность клиента: в `C:\Program Files (x86)\RADMIR Games\RADMIR CRMP` на момент проверки не было `hud.asi`; установка — через `install_hud.bat` из `C:\Users\rodio\OneDrive\Рабочий стол\подгруз` (нужны права администратора, игра закрыта).
+
+
+## 2026-12-22 — Lastdance HUD: фиксы p1-p9, окно логотипа, сборка
+- База: 18.12 + модуль /set_hud (Стиль 4 по умолчанию).
+- p1: убран глобальный ody { font-family: var(--font-famaly-all) } (ломал шрифт чата); шрифт только у .speedometr.
+- p2/p4: внешние 
+aw.githubusercontent.com шрифты убраны; ассеты в _asset_loader_js ленивые через Object.defineProperty; DATA/CACHE кэш, BYTES/D.d чистятся; убран setInterval(apply,500) из setElementBg.
+- p3: в uilder.py окно «Настройка логотипа» (Сервер 1..21, Ширина/Высота vh, Применить/Сбросить, превью 1024x576 полного HUD на PIL, live-обновление); настройки в logo_settings.json (GUI и --build); в JS window.__lastdanceConfig {logoW,logoH,logoMr,server} через core.apply_lastdance_config; initLogoModule берёт размер оттуда, /logo W H обновляет конфиг; set_hud больше не задаёт width/height лого (только позицию и margin-right); uildHtml использует cfg.logo[server].
+- p5: перенесён weapon-фикс (слои ensureWeaponLayer/syncWeaponLayers/setWeaponIcon, ключ 45), предзагрузка по 2 img/80ms, без fallback /images/hud/.
+- p2: восстановлен опрос current.speedometer (speed/mileage/fuel/damage/wash, tachometer, params) с дедупом, интервал 50ms.
+- p9: SA-MP удалён из uilder.py (вкладка/сборка/CLI) и core.py (ssemble_js без samp-аргументов); в UI только Lastdance.
+- Сборка: python builder.py --selftest OK; --build -> output/hud.asi 9 404 928 байт (JS 8 309 551); EXE пересобран LastdanceBuilder.exe 36 877 303 байт (PIL внутри); разложено в C:\Users\rodio\OneDrive\Рабочий стол\подгруз (hud.asi, LastdanceBuilder.exe). Старые hud_samp.asi и ssets/samp в подгруз оставлены.
+- Пункт 8 (hud.asi 12 889 088) не восстановим: ресурс ASICPP зашифрован; HUDBUILDER/DEFFHUD JS — другая старая версия (epilepsialoader).
