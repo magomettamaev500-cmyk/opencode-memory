@@ -565,3 +565,15 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - p9: SA-MP удалён из uilder.py (вкладка/сборка/CLI) и core.py (ssemble_js без samp-аргументов); в UI только Lastdance.
 - Сборка: python builder.py --selftest OK; --build -> output/hud.asi 9 404 928 байт (JS 8 309 551); EXE пересобран LastdanceBuilder.exe 36 877 303 байт (PIL внутри); разложено в C:\Users\rodio\OneDrive\Рабочий стол\подгруз (hud.asi, LastdanceBuilder.exe). Старые hud_samp.asi и ssets/samp в подгруз оставлены.
 - Пункт 8 (hud.asi 12 889 088) не восстановим: ресурс ASICPP зашифрован; HUDBUILDER/DEFFHUD JS — другая старая версия (epilepsialoader).
+
+
+## 2026-12-23 — Lastdance HUD: 8 багов (шрифты, зона, оружие, карта, фризы, /set_hud)
+- Шрифты: возвращены 11 remote @font-face (https://raw.githubusercontent.com/Fonts-Limit/Fonts/refs/heads/main/gothampro_*.ttf) первым src + локальный /font/ fallback, который embed_fonts заменяет на data:font/ttf;base64; чат не трогали.
+- Зелёная зона: удалён старый custom-safe-zone модуль; восстановлен initGreenZoneFitModule (getRealHudInterface, __ldSetGreenZoneState, forceSafeZoneUpdate, перенос .OLD-RADMIR-green-zone в body, fixed/z-index 2147483646); CSS safe-zone/__bg/__icon/__text скрыт; init больше не вызывает hideGreenZoneTab(); show/hide синхронизируют realHud.radar.greenZone. В клиентском Hud.js safe-zone рендерится только при radar.greenZone && !radar.fishingZone.
+- Оружие: слои ensureWeaponLayer/syncWeaponLayers (без чтения weapon[k] в Object.keys, ленивые ассеты), preload 3 img/150ms старт 250ms; ключ weapon 21 добавлен в шаблон (assets 21.png есть).
+- Карта: дефолт radar = rect (26.3x16.9vh, radius 2vh, border #F000), transition:none, radar-стиль переприменяется после появления #hudStyles; для rect/square добавлен border-radius 2vh на __radar.
+- /set_hud: style4 удалён из STYLES/меню/парсера/цикла; сохранённый style4 мигрирует в style3; стили 1-3 без изменений.
+- Freezes/аудит: убран старый setInterval(updateSafeZoneElements,1000); poll 50ms остаётся только в не-loader режиме и очищается при loader-mount; убраны ScriptLoader-строки; logo_settings.json в ! основной подгруз приведён к 21.5x6 (source sync), BOM убран.
+- Сборка 23.12 17:36: output/hud.asi 9 410 560 (SHA 249B00CAA6E2), build/hud.js 8 315 336 (SHA 1057686E7FD0), LastdanceBuilder.exe 36 877 762 (SHA 9975CAE93836); node --check OK, --selftest OK (source и замороженный EXE).
+- Разложено: подгруз/hud.asi, подгруз/LastdanceBuilder.exe, ! основной подгруз/{LastdanceBuilder.exe,Builder.exe}, установлено в игру hud.asi (клиент обновлён).
+- В сборке проверено: epilepsia/ScriptLoader = 0, /lastdance = 2, remote fonts 11 + data fallback 11, style4 только в миграции, cfg logo 21.5x6 server 1.
