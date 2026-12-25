@@ -577,3 +577,10 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - Сборка 23.12 17:36: output/hud.asi 9 410 560 (SHA 249B00CAA6E2), build/hud.js 8 315 336 (SHA 1057686E7FD0), LastdanceBuilder.exe 36 877 762 (SHA 9975CAE93836); node --check OK, --selftest OK (source и замороженный EXE).
 - Разложено: подгруз/hud.asi, подгруз/LastdanceBuilder.exe, ! основной подгруз/{LastdanceBuilder.exe,Builder.exe}, установлено в игру hud.asi (клиент обновлён).
 - В сборке проверено: epilepsia/ScriptLoader = 0, /lastdance = 2, remote fonts 11 + data fallback 11, style4 только в миграции, cfg logo 21.5x6 server 1.
+
+## 2026-12-25 — Билдер: скорость прокрутки оружия 25ms при сборке
+
+- `core.py`: `WEAPON_SCROLL_MS = 25`; `apply_lastdance_config(..., weapon_scroll_ms=25)` пишет `weaponScrollMs: 25` в `window.__lastdanceConfig`; в лог сборки добавлено `weapon scroll: 25ms`.
+- `bundle/original.js`: в конфиге дефолт `weaponScrollMs: 25`; добавлен `startWeaponPoll()` — отдельный опрос `Hud.info.weapon` с интервалом из конфига (25ms), вызывает `onInfoChange('weapon', v)`; запускается после `applyInitialState` в `init` (работает и в loader-режиме).
+- Проверки: `node --check build/hud.js` OK, `builder.py --selftest` OK, замороженный `Builder.exe --build` OK (в `build/hud.js` есть `weaponScrollMs: 25`, `startWeaponPoll`, `setInterval(check, delay)`).
+- Артефакты: `Builder.exe`/`LastdanceBuilder.exe` 36 881 312 B SHA256 `EE0139EF82DF9B3240188805BC7ED6C262A93D7E6466CE6324484F613D678EC6`; `hud.asi` 9 424 384 B SHA256 `8EA2B001CD1DDB9236567E41001F8964FCD87318DA08964B9C58693F7B162B8C` (`output/`, корень `! основной подгруз`, `подгруз`).
