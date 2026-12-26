@@ -584,3 +584,12 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - `bundle/original.js`: в конфиге дефолт `weaponScrollMs: 25`; добавлен `startWeaponPoll()` — отдельный опрос `Hud.info.weapon` с интервалом из конфига (25ms), вызывает `onInfoChange('weapon', v)`; запускается после `applyInitialState` в `init` (работает и в loader-режиме).
 - Проверки: `node --check build/hud.js` OK, `builder.py --selftest` OK, замороженный `Builder.exe --build` OK (в `build/hud.js` есть `weaponScrollMs: 25`, `startWeaponPoll`, `setInterval(check, delay)`).
 - Артефакты: `Builder.exe`/`LastdanceBuilder.exe` 36 881 312 B SHA256 `EE0139EF82DF9B3240188805BC7ED6C262A93D7E6466CE6324484F613D678EC6`; `hud.asi` 9 424 384 B SHA256 `8EA2B001CD1DDB9236567E41001F8964FCD87318DA08964B9C58693F7B162B8C` (`output/`, корень `! основной подгруз`, `подгруз`).
+
+
+## 2026-12-26 — Lastdance HUD: зелёная зона из hud_image_0000.js, style4, фризы
+
+- В `bundle/original.js` перенесены оба IIFE зелёной зоны из `шаблон худа\hud_image_0000.js`: radar safe-zone (`__customSafeZoneInitialized`, `window.forceSafeZoneUpdate`) и `Old-Fixed-ZZ` (`__greenZoneFixed`, хуки `showGreenZoneTab/hideGreenZoneTab`) со `style`-блоком худа (общий `STYLE4_CSS`); старый `.OLD-RADMIR-green-zone` HTML/CSS/логика удалены.
+- `/set_hud`: возвращён style4 (`STYLES.style4`, пункт меню «4. Стиль 4», парсинг/сохранение); в help `/lastdance` добавлена строка `/set_hud`.
+- Фризы («фризит чуть-чуть игра»): в `аси подгруз\HUDBUILDER\hud_image_0000.js` (референс) та же реализация с `MutationObserver` на `document.body`; в активном `bundle/original.js` observer убран, вместо него `setTimeout 500` + `setInterval 1000` с проверкой `safeZoneReady()` (DOM пересобирается только если элементов нет), внешний `https://i.postimg.cc/T3nkT8sB/zone2.png` заменён встроенным base64 data URI; градиент фона safe-zone оставлен прозрачным (в референсе URL в `background` невалиден, визуально так же).
+- Оружие не трогали: по просьбе пользователя увеличение ms ломает прокрутку оружия на HUD.
+- Сборка 26.12 22:03: `build/hud.js` 4 505 055 Б, `output/hud.asi` 5 600 768 Б, `Builder.exe`/`LastdanceBuilder.exe` 23 037 506 Б; разложено в `подгруз`, `! основной подгруз`, `сборки\подгроуз\Создание\! основной подгруз`. Проверено: `MutationObserver`/`postimg` = 0, `node --check` OK, в headless Edge safe-zone строится для обоих контейнеров.
