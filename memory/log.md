@@ -593,3 +593,12 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - Фризы («фризит чуть-чуть игра»): в `аси подгруз\HUDBUILDER\hud_image_0000.js` (референс) та же реализация с `MutationObserver` на `document.body`; в активном `bundle/original.js` observer убран, вместо него `setTimeout 500` + `setInterval 1000` с проверкой `safeZoneReady()` (DOM пересобирается только если элементов нет), внешний `https://i.postimg.cc/T3nkT8sB/zone2.png` заменён встроенным base64 data URI; градиент фона safe-zone оставлен прозрачным (в референсе URL в `background` невалиден, визуально так же).
 - Оружие не трогали: по просьбе пользователя увеличение ms ломает прокрутку оружия на HUD.
 - Сборка 26.12 22:03: `build/hud.js` 4 505 055 Б, `output/hud.asi` 5 600 768 Б, `Builder.exe`/`LastdanceBuilder.exe` 23 037 506 Б; разложено в `подгруз`, `! основной подгруз`, `сборки\подгроуз\Создание\! основной подгруз`. Проверено: `MutationObserver`/`postimg` = 0, `node --check` OK, в headless Edge safe-zone строится для обоих контейнеров.
+## 2026-12-27 — lastdance_builder: runtime-разгрузка HUD (config split)
+
+- Цель: разгрузить HUD в рантайме по образцу `шаблон худа\prototype.js` (меньше грузить CEF одним большим JS).
+- `core.py`: `assemble_js` теперь делает runtime split — извлекает полный `window.konfigHud` (после подстановки assets) и `hudCss` в `build/<name>.config.js`; в `build/<name>.js` оставляет лёгкий stub konfigHud и ссылку на `window.__epHudConfig.hudCss || window.__shablonFonaHud`.
+- `build_inject_pack`: config копируется в `uiresources/hud/image.js` (Loader.asi грузит image.js до mods.js), код — в `mods.js`.
+- `build_asi`: пакует `build/<name>.combined.js` (config + slim) в один ASI.
+- `bundle/original.js`: убран инлайн-литерал `rawHudCss` (заменён на runtime ref); добавлен `bundle/hud.css` как источник CSS для конфига. Контракт `KONFIG_HUD_PATTERN` сохранён.
+- Фикс регрессии: auth bg применяется к CSS конфига (т.к. CSS вынесен из original.js).
+- Проверка: `python -m py_compile core.py`; сборка `assemble_js` OK; `node --check` для original.js (с подстановкой плейсхолдеров), hud.js, hud.config.js, hud.combined.js и inject-pack OK. Размеры: slim mods 331 KB, config 8.7 MB, combined 9.0 MB (раньше монолит ~9.0 MB). Оружие/интервалы не менялись. Игровая проверка не делалась.
