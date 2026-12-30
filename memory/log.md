@@ -610,3 +610,15 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - PayDay начисляет +25 пряников (GiveIteam status 1) с toast-уведомлением.
 - Сборка: 0 errors, 2 baseline warnings (lastdance.pwn(1), donate_menu.inc(263)).
 
+
+## 2026-03-30 — 8.9 пиротехника: /addbiz 46, CEF payloads, правка 123.sql (сессия продолжение)
+
+- Подтверждено по коду: /addbiz принимал только типы 1..37; B_TYPE==46 уже занят как BUSINESS_TYPE_TAXI в enum, но игровой логики такси не было — 46 переиспользован под «Пиротехника» (без смены enum-имени).
+- В lastdance.pwn сделано: /addbiz разрешает 	ype == 46, в подсказке добавлен 46 - Пиротехника; из ShowPlayerBusinessDialog удалены автозапчастные ветки B_TYPE == 46 и упрощены условия !=36 && !=46 -> !=36 (тип 46 ведёт себя как обычный бизнес в этом меню).
+- В systems/pwn/key_alt.inc: ALT рядом с бизнесом типа 46 открывает Pyro_ShowShop(playerid); добавлен вызов NY_CheckKeyAlt(playerid) (грузовая точка / акторы Дед Мороз и Завхоз).
+- В systems/pwn/Packet.inc добавлены обработчики CEF: PyroModal_OnBuy, PyroModal_OnBack, CargoBoard_OnTakeOrder, CargoBoard_OnClose, NY_Actor_OnSelect.
+- Новый systems/pwn/update_89_cefs.inc: акторы/3D-текст Дед Мороз и Завхоз (координаты рядом с зимней зоной, ориентировочно), NY_ShowCargoBoard (CargoBoard + QuestsProgressInfo + addMapDynamicCategories/Points + setOrderResult), ActorDialog show/update payload'ы из ТЗ, уведомление window.setPlayerNotification (tree/Новогодние подарки). Подключён из lastdance.pwn, NY_InitActors() вызывается из Update89_Init().
+- systems/player/market_newyear.inc: координаты уже -5294.7754, 5266.6191, 18.5368 (совпадают с ТЗ) — подтверждено.
+- 123.sql (дамп на ПК, cp1251) обновлён: добавлены CREATE TABLE IF NOT EXISTS для utofinka_daily, usiness_markup, usiness_roof, usiness_roof_state, server_daily_stats; ALTER TABLE для gardens.house_id, garage.house_id, orota.bind_type (которых не было в дампе, но код их ожидает). На удалённую БД (gs376335@127.0.0.1) изменения НЕ применялись — нужно выполнить эти SQL на сервере.
+- Компиляция: python compile2.py (pawncc 3.10.8) — RC 0, 0 errors, 2 warning 218 (lastdance.pwn(1), donate_menu.inc(263)). lastdance.amx собран.
+- Остались незакрытыми по 8.9: /drone, замедление от обморожения/зимняя одежда, прилипание снега, обрыв буксировки на скорости, спидометр грузовиков, стробоскопы 17473, реальные координаты пикапа пиротехники, /asnow /setfrost /calc /hitems /fixvetr /cargo как команды с полной логикой, craft-флаги 17466/17469/17470, цена F650 8.900, переименование 17475, иконки домов/подъездов/огородов, перенос автосалона низкого класса и ТК Южный, очистка лишнего маппинга, 286 handling/tuning. Также PyroModal_OnBuy не начисляет прибыль бизнесу 46 и нет ветки /buy для типа 46.
