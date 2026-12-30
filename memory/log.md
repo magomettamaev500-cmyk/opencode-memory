@@ -602,3 +602,11 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - `bundle/original.js`: убран инлайн-литерал `rawHudCss` (заменён на runtime ref); добавлен `bundle/hud.css` как источник CSS для конфига. Контракт `KONFIG_HUD_PATTERN` сохранён.
 - Фикс регрессии: auth bg применяется к CSS конфига (т.к. CSS вынесен из original.js).
 - Проверка: `python -m py_compile core.py`; сборка `assemble_js` OK; `node --check` для original.js (с подстановкой плейсхолдеров), hud.js, hud.config.js, hud.combined.js и inject-pack OK. Размеры: slim mods 331 KB, config 8.7 MB, combined 9.0 MB (раньше монолит ~9.0 MB). Оружие/интервалы не менялись. Игровая проверка не делалась.
+
+## 2026-12-30 — lastdance 8.9: зимние фичи, инвентарь, EventMarket
+- В update_89.inc добавлены: /asnow, /setfrost (HUD setFrostbite), /calc, /hitems, /fixvetr, /cargo, CEF-колбэки CargoBoard_OnTakeOrder/OnClose; Update89_Tick обновляет индикатор замерзания.
+- Исправлен баг PI_LOCATION в LoadPlayerItems (idx вместо i); в LoadItems оставлен i.
+- EventMarket перенесён на координаты -5294.7754, 5266.6191, 18.5368; в /tplist добавлен «Зимний евент».
+- PayDay начисляет +25 пряников (GiveIteam status 1) с toast-уведомлением.
+- Сборка: 0 errors, 2 baseline warnings (lastdance.pwn(1), donate_menu.inc(263)).
+
