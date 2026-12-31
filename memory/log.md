@@ -632,3 +632,10 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - Ctrl+S в окне токена и в главном окне: берёт токен из буфера (regex ghp_/gho_/github_pat_ или однострочный >=20 символов), вставляет, проверяет через /user, сохраняет только при успехе.
 - Найдено: Tk на Windows с русской раскладкой отдаёт Ctrl+S как keysym ?? / keycode 83 / state 4 — обрабатывать в <KeyPress>, а не <Control-s>. Записано в environment.md.
 - Проверено на exe: запуск, Ctrl+S из буфера с фейковым токеном -> поле заполнилось, GitHub вернул 401, токен не сохранён, показана ошибка в окне и статус-баре.
+## 2026-12-31 — HUD JS PNG Extractor: PNG из зашифрованных HUD .js
+
+- Взломан шифр HUD-худа: ciphertext = plaintext XOR keystream[i mod P] с фиксированным периодом на семейство. mxzzx_hud1..5.js (White Team HUD) — P=17152; бинарные .enc из grandewrk — P=7424; mxzzx_hud30.js.enc — base64 + XOR `mySecretKey` (11 байт). Ключи 17152 и 7424 встроены (zlib+base64), для неизвестных форматов работает авто-подбор периода и ключа по частотной модели текста.
+- Новый проект: Рабочий стол\пнг из зашифрованного худа — HUD_JS_PNG_Extractor.exe (PyInstaller onefile/windowed, tkinter GUI + CLI), исходники hud_js_png_extractor.py / hud_js_decode.py / hud_js_assets.py / hud_js_keys.py, README.md. Подробности: memory/projects/hud-js-png-extractor.md.
+- Проверка: 5/5 тестовых файлов — 187 PNG (Pillow OK), выборка grandewrk — 183 PNG (Pillow OK, битый PNG в hud30 пропущен), обычный JS-референс — 83 data:image. На exe протестированы CLI и GUI (скриншот).
+- Извлечены PNG: Рабочий стол\пнг из зашифрованного худа\PNG (mxzzx_hud1-5)\mxzzx_hudN\{icons,logo,weapon,other}.
+- Папка `управление токеном\_work` (черновики) удалена.
