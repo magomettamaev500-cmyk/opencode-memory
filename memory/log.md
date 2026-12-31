@@ -627,3 +627,8 @@ aw.githubusercontent.com шрифты убраны; ассеты в _asset_loade
 - Создано настольное приложение Python+tkinter для управления GitHub через personal access token: файлы (скачать всё zip / выбранные, загрузить, создать, удалить, папки через .gitkeep), коммиты, PR, issues, создание/удаление репозиториев. По скриншоту пользователя (классический вид вкладки «Файлы»).
 - Проект: Рабочий стол\управление токеном (не git). Токен — DPAPI в %APPDATA%\GitHubTokenManager. Подробности: memory/projects/github-token-manager.md.
 - Проверено: py_compile, smoke-тест (DPAPI round-trip, построение UI, рендер/сортировка списка). Реальный GitHub-токен не проверялся.
+## 2026-12-31 — GitHub Token Manager: exe и Ctrl+S для токена
+- Собран GitHubTokenManager.exe (PyInstaller onefile/windowed, иконка icon.ico, ~13.7 МБ) в корне проекта.
+- Ctrl+S в окне токена и в главном окне: берёт токен из буфера (regex ghp_/gho_/github_pat_ или однострочный >=20 символов), вставляет, проверяет через /user, сохраняет только при успехе.
+- Найдено: Tk на Windows с русской раскладкой отдаёт Ctrl+S как keysym ?? / keycode 83 / state 4 — обрабатывать в <KeyPress>, а не <Control-s>. Записано в environment.md.
+- Проверено на exe: запуск, Ctrl+S из буфера с фейковым токеном -> поле заполнилось, GitHub вернул 401, токен не сохранён, показана ошибка в окне и статус-баре.
