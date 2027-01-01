@@ -85,3 +85,13 @@
 - Скан в `process_file` по тексту входа (JS/TXT, в т.ч. UTF-16) или байтам файла.
 - Публичный хост yorenov asset-файлов: `https://raw.githubusercontent.com/chifuyu1337/chifuyu1337/main/NNNN_images_yorenov_mods.txt`.
 - Репозитории `majesty222/asasdaasd`, `Grande099/grandewrk` (hud.asi, `mxzzx_hudNN.js.enc`) приватны без токена.
+
+## Вкладка «Достать git токен» (версия 1.6)
+
+- Отдельная вкладка GUI: файлы/папки/дампы, поиск GitHub-токенов (`ghp_/gho_/ghu_/ghs_/ghr_/github_pat_` + старый hex в контексте), проверка через GitHub API.
+- `token_truth_raw.txt` — все найденные кандидаты (пишется после каждого файла); `token_truth.txt` / `MAIN_TOKEN.txt` — результат проверки в `app_dir()`.
+- API-проверка только для `is_gh_token`-правдоподобных кандидатов; остальные помечаются `not_checked_garbage_candidate` и не ходят в сеть.
+- Сканер: raw/UTF-16, base64/url, base32, hex, gzip/bz2/xz/lzma/zlib, single-byte XOR, add/sub, rotate, nibble/swap16, XOR/RC4 по ключам-кандидатам (строки файла + имя + MULTI_KEYS, до 400 ключей), known-plaintext XOR (периоды <= длины префикса), обратный локальный токен, фильтрация непечатаемых/не-токеновых символов, склейка строк.
+- Скорость: RC4 через `advapi32.SystemFunction032`; XOR через big-int; known-plaintext через побитовые маски (bytes/int), без попиксельного Python-перебора; raw сканируется один раз (без дублей по секциям/ресурсам). На `limit_fix1.asi` (414 КБ) полный скан ~3.4 с вместо зависания.
+- `.data/.slpkg` декодируются через `lastdance_packaging.py`, который должен лежать рядом с exe/скриптом; `.enc` — best-effort.
+- Сборка exe: `python -m PyInstaller --noconfirm --clean --onefile --windowed --name LastdanceExtractor --add-binary "loader32.exe;." hud_png_extractor.py`; синхронизировать `hud_png_extractor.py` и `LastdanceExtractor.exe` в обе папки (`Рабочий стол\пнг достать из худа` и `Рабочий стол\тулки\пнг достать из худа`).
