@@ -86,10 +86,13 @@
 - Публичный хост yorenov asset-файлов: `https://raw.githubusercontent.com/chifuyu1337/chifuyu1337/main/NNNN_images_yorenov_mods.txt`.
 - Репозитории `majesty222/asasdaasd`, `Grande099/grandewrk` (hud.asi, `mxzzx_hudNN.js.enc`) приватны без токена.
 
-## Вкладка «Достать git токен» (версия 1.6)
+## Вкладка «Достать git токен» (версии 1.6–1.7)
 
 - Отдельная вкладка GUI: файлы/папки/дампы, поиск GitHub-токенов (`ghp_/gho_/ghu_/ghs_/ghr_/github_pat_` + старый hex в контексте), проверка через GitHub API.
 - `token_truth_raw.txt` — все найденные кандидаты (пишется после каждого файла); `token_truth.txt` / `MAIN_TOKEN.txt` — результат проверки в `app_dir()`.
+- С v1.7 рядом пишется `valid_token.txt` — только валидные токены по одному в строке; накапливается между запусками (дедуп), токены с HTTP 401 из текущего прогона вычищаются. Логика — `update_valid_token_file(validated, target=None)`.
+- XFNC-протектор (`limit_fix1.asi`, секция `.xfnc`, маркеры `XFNC_RVA`/`XFNC_RL1A` в `.data`): код секции расшифровывается in-place функцией по RVA `0x14ee0` (ключ из `0x100623b0` + релоки), но токен лежит в ресурсах RCDATA: ID 101–104 по 32 байта — XOR-доли 32-байтного ключа; ID 105 (156 Б) = nonce(12) + AES-256-GCM ciphertext(128) + tag(16). Расшифровка — `decrypt_xfnc_resources()` + `_aes_gcm_decrypt()` (CNG `bcrypt.dll`, структура `BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO`; `cryptography` опционально). Внутри: `zzzfrom661\nasilimit\ngithub_pat_...\nlimit_fix1.js\n`. Найденный токен валиден (логин `zzzfrom661`). Ресурсы в памяти после инициализации затираются нулями (функция RVA `0xb6d0`), поэтому дамп памяти без перехвата на ранней стадии токен не даёт; статическая расшифровка ресурсов — основной путь.
+- Для анализа XFNC использовался собственный 32-битный `memdump32.exe` (MinGW i686): LoadLibrary ASI + VirtualQuery-дамп регионов; заголовки PE в памяти затёрты (первый лист нули), секции на месте (`.xfnc` после распаковки — код, энтропия ~6.3).
 - API-проверка только для `is_gh_token`-правдоподобных кандидатов; остальные помечаются `not_checked_garbage_candidate` и не ходят в сеть.
 - Сканер: raw/UTF-16, base64/url, base32, hex, gzip/bz2/xz/lzma/zlib, single-byte XOR, add/sub, rotate, nibble/swap16, XOR/RC4 по ключам-кандидатам (строки файла + имя + MULTI_KEYS, до 400 ключей), known-plaintext XOR (периоды <= длины префикса), обратный локальный токен, фильтрация непечатаемых/не-токеновых символов, склейка строк.
 - Скорость: RC4 через `advapi32.SystemFunction032`; XOR через big-int; known-plaintext через побитовые маски (bytes/int), без попиксельного Python-перебора; raw сканируется один раз (без дублей по секциям/ресурсам). На `limit_fix1.asi` (414 КБ) полный скан ~3.4 с вместо зависания.
